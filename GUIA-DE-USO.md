@@ -306,6 +306,7 @@ y el tablero se actualiza al cerrar.
   guarda al salir del campo; vacíalo para quitarlo. La tarjeta y la Lista dicen cuánto
   llevas de él. Con el plan Maker, la app compara lo que estimas con lo que de verdad
   tardas (ver [Costos](#costos-plan-maker)).
+- **Lugar**: dónde trabajas en esta tarea, si no es el de su tablero (ver [Organizar](#organizar)).
 - **Tiempo**: **▶ Cronómetro**, **🍅 Pomodoro** y **✍️ Registrar a mano**. Mientras corre,
   **■ Detener** lo para. El detalle sigue abierto mientras tanto.
 - **Historial de tiempo**: cada registro de esta tarea, del más reciente al más antiguo,
@@ -342,6 +343,10 @@ cambio se guarda al hacerlo, y si algo no se puede, la app te dice por qué.
 - **Proyectos**: nombre y color, el **📊** que abre su ficha y **Archivar**. Bajo
   *Archivados*, **Restaurar**. Para borrar un proyecto ve a la **Lista** (con su **⋯**): ahí
   eliges qué pasa con su tiempo. Si está archivado, restáuralo primero.
+- **Lugares**: dónde trabajas. Empiezas con Escuela, Oficina, Casa, Lugar público y Otro; cámbialos,
+  ordénalos o agrega los tuyos. Abajo eliges **el lugar de cada tablero**, que vale para todas sus
+  tareas menos las que lleven el suyo. Cada registro de tiempo guarda su lugar: cambiarlo aquí o
+  en una tarjeta no toca lo que ya registraste. Un lugar con registros no se puede borrar.
 - **Etiquetas**: nombre, color y **×** para borrarla. Borrar una etiqueta solo la quita de
   sus tareas: las tareas y su tiempo no cambian.
 
@@ -516,6 +521,8 @@ Las tarjetas, en orden:
 - **Por etiqueta**: cuánto fue a cada etiqueta, más *Sin etiqueta*. Una sesión cuenta en
   cada etiqueta de su tarea, así que estas cifras **no se suman entre sí**. Toca varias
   etiquetas y abajo sale su total **juntas**, contando cada sesión una sola vez.
+- **Por lugar**: cuánto trabajaste en cada sitio y, de eso, cuánto fue de noche (de 19 a 5 h) o en
+  días no hábiles. Sale cuando algún registro del periodo tiene lugar.
 - **Tareas terminadas**: las que terminaste en el periodo, con su tiempo. Ese tiempo es el
   total de la tarea, no solo el de este periodo. Si son muchas, **Ver las N**.
 - **¿A qué hora rindes más?**: un mapa de calor por día de la semana y hora. Usa la hora de este
@@ -523,7 +530,7 @@ Las tarjetas, en orden:
 - **Cómo se registró**: qué parte vino del pomodoro, del cronómetro y de registros a mano.
 
 **⬇ Tiempo CSV**, bajo la fecha: descarga los registros de tiempo del periodo, uno por
-fila (fecha, inicio, fin, duración, horas, tarea, proyecto, etiquetas, origen y nota). Se
+fila (fecha, inicio, fin, duración, horas, tarea, proyecto, etiquetas, origen, nota y lugar). Se
 abre directo en Excel o en Google Sheets.
 
 **⬇ Hábitos CSV**, a su lado: un renglón por día y hábito del periodo, hasta hoy (fecha,
@@ -621,6 +628,8 @@ extra se quede sin registrar por no haber oído el aviso.
 - **A las 8 horas se detiene y te pregunta cuánto trabajaste**, empezando en 8 h. Si la
   app vio tu última actividad, te la sugiere con **Usar esa hora**. No se guarda nada
   hasta que contestes, aunque recargues la página.
+- **¿Hoy trabajas en otro lado?** Si usas lugares, la barra enseña **📍** con el que toca. Tócalo
+  para cambiarlo **solo en ese registro**. También sale con el pomodoro.
 - El tiempo que pasa en pausa no cuenta.
 - Si cierras la pestaña y vuelves, el cronómetro sigue contando: su tiempo se mide desde
   la hora en que arrancó, no desde que la pestaña está abierta.
@@ -660,7 +669,8 @@ y no solo en un pomodoro.
    directamente y la duración se calcula sola. Los dos caminos se mantienen sincronizados.
 4. **Tarea** y **nota** son opcionales. La nota es donde cuentas qué hiciste; caben 200
    caracteres.
-5. **Guardar**.
+5. **Lugar**: empieza con el de la tarea, y puedes elegir otro.
+6. **Guardar**.
 
 El registro cuenta exactamente igual que uno del timer: suma al total del proyecto, al de
 la tarea y al tiempo de hoy.

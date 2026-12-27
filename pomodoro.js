@@ -440,6 +440,8 @@ function toNaiveUtcIso(epochMs) {
 
 function buildPayload(state, startedEpochMs, endedEpochMs, durationSeconds, wasCompleted, note = null) {
     return {
+        // Solo si se eligió en la barra (places.js): sin él, el servidor pone el de la tarea
+        ...(state.placeId !== undefined && { place_id: state.placeId }),
         project_id: state.projectId,
         task_id: state.taskId,
         session_date: getDateKey(new Date(startedEpochMs)), // fecha LOCAL de inicio
@@ -904,6 +906,7 @@ function renderPomoUI() {
     pomodoroBarStopBtn.classList.toggle('hidden', !isActive);
     pomodoroBarAdjustBtn.classList.toggle('hidden', !(isActive && isStopwatch(pomoState)));
     renderBarActions();
+    renderTimerPlace();
 
     if (showMessage) {
         pomodoroBar.classList.remove('hidden');
@@ -1769,6 +1772,7 @@ async function openLogTimeModal(projectId, session = null, task = null) {
             ensureLogTimeTaskOption(task.id, task.title);
         }
         syncLogTimeProject();
+        await startLogTimePlace(session);
     } finally {
         logTimeSubmitBtn.disabled = false;
     }
@@ -1825,6 +1829,8 @@ async function submitLogTime(event) {
         ended_at: toNaiveUtcIso(startedEpochMs + duration * 1000),
         duration_seconds: duration,
         note: note || null,
+        // Sin la lista (no cargó), no se manda: guardar borraría el que ya tenía
+        ...(placesState.places.length > 0 && { place_id: readPlaceSelect(logTimePlaceSelect) }),
     };
 
     try {

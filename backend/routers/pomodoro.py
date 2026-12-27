@@ -13,6 +13,7 @@ from backend.schemas import (
     PomodoroSessionListResponse,
     PomodoroStatsResponse,
 )
+from backend.places import default_place_id, own_place
 from backend.auth import get_current_user
 from backend.dates import resolve_client_today
 
@@ -118,6 +119,7 @@ def create_pomodoro_session(
             )
 
     project_id = session_in.project_id
+    task = None
     if session_in.task_id is not None:
         task = session.exec(
             select(Task).where(
@@ -133,6 +135,20 @@ def create_pomodoro_session(
         # El tiempo es de la tarea: cuenta en el proyecto de la tarea, sea cual
         # sea el que mandó el cliente
         project_id = task.project_id
+
+    if "place_id" not in session_in.model_fields_set:
+        place_id = default_place_id(session, task)
+    elif session_in.place_id is None:
+        place_id = None
+    else:
+        try:
+            place_id = own_place(session, current_user.id, session_in.place_id).id
+        except HTTPException:
+            if source == "manual":
+                raise
+            # A place deleted while the timer was running: a 404 would leave the time in
+            # the device's retry queue forever
+            place_id = default_place_id(session, task)
 
     new_session = PomodoroSession(
         user_id=current_user.id,
@@ -151,6 +167,7 @@ def create_pomodoro_session(
         source=source,
         idempotency_key=key,
         needs_review=bool(session_in.needs_review),
+        place_id=place_id,
     )
     session.add(new_session)
     try:
@@ -310,6 +327,9 @@ def update_pomodoro_session(
                 detail="Tarea no encontrada"
             )
         pomodoro_session.project_id = task.project_id
+
+    if update_data.get("place_id") is not None:
+        own_place(session, current_user.id, update_data["place_id"])
 
     for field, value in update_data.items():
         setattr(pomodoro_session, field, value)

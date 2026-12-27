@@ -20,6 +20,7 @@ from backend.boards import (
     DEFAULT_BOARD_NAME, add_board_with_columns, ensure_user_setup, default_board_id,
     first_column_id, get_owned_board, get_owned_column, unassigned_project_id,
 )
+from backend.places import own_place
 
 router = APIRouter(tags=["tasks"])
 
@@ -371,6 +372,9 @@ def update_task(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Proyecto no encontrado"
             )
+
+    if update_data.get("place_id") is not None:
+        own_place(session, current_user.id, update_data["place_id"])
 
     if "column_id" in update_data:
         column = get_owned_column(session, current_user.id, update_data["column_id"])

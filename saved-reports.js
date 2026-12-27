@@ -441,6 +441,15 @@ function topProjectByTag(report) {
             `Las horas suman más de ${hoursText(t.seconds)} porque una sesión cuenta en cada etiqueta de su tarea.`));
 }
 
+// Dónde se trabajó (places.js). Los reportes de antes no traen by_place
+function whereWorked(report) {
+    const m = report.metrics;
+    if (!m.by_place || !m.by_place.length) return null;
+    // Lo de noche y los días no hábiles ya lo dice el texto
+    return reportCard('¿Dónde trabajaste?', para((report.text || {}).places),
+        barList(m.by_place.map(p => ({ ...p, muted: p.place_id === null })), m.total_seconds, hoursText));
+}
+
 function closingCard(closing) {
     if (!closing) return null;
     if (typeof closing === 'string') return reportCard('Cierre', para(closing));   // reportes de antes
@@ -496,6 +505,7 @@ function renderTimeReport(report) {
         reportCard('Métricas', metricsTable(report), report.kind === 'month' ? monthWeekChart(report) : weekDayChart(report)),
         whereTimeWent(report),
         topProjectByTag(report),
+        whereWorked(report),
         listCard('Patrones', t.patterns),
         listCard('Legibilidad y etiquetado', t.legibility),
         t.comparison ? reportCard('Comparativa', para(t.comparison)) : null,

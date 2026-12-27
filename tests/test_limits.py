@@ -98,6 +98,16 @@ def test_pause_length(api):
     api.call("POST", url, {"start_date": far(0), "end_date": far(29)}, expect=201)
 
 
+def test_places(api):
+    api.login("lugares-tope@test.com")
+    assert api.call("POST", "/api/places", {"name": "x" * 41})[0] == 422
+    assert api.call("POST", "/api/places", {"name": "   "})[0] == 422
+    assert api.call("POST", "/api/places", {"name": "Biblioteca", "color": "rojo"})[0] == 422
+    _, place = api.call("POST", "/api/places", {"name": "x" * 40, "color": "#112233"}, expect=201)
+    assert api.call("PATCH", f"/api/places/{place['id']}", {"name": "x" * 5000})[0] == 422
+    assert api.call("PATCH", f"/api/places/{place['id']}", {"color": "x" * 5000})[0] == 422
+
+
 def test_module_toggle(api):
     api.login("modulos-tope@test.com")
     # Solo los módulos de backend/modules.py, y solo un sí o un no

@@ -281,6 +281,7 @@ function renderReports(data) {
         renderByDay(data),
         renderByProject(data),
         renderByTag(data),
+        renderByPlace(data),
         renderCompleted(data),
         renderByHour(data),
         renderBySource(data),
@@ -584,6 +585,8 @@ function barList(rows, total, format = formatDuration) {
         if (row.color) fill.style.background = row.color;
         track.appendChild(fill);
         item.append(head, track);
+        // Bajo la barra: una nota larga junto al nombre lo partía en el celular
+        if (row.detail) item.appendChild(el('p', 'report-bar-detail', row.detail));
         list.appendChild(item);
     });
     return list;
@@ -656,6 +659,12 @@ function groupedTimeRows(seconds, byId) {
 // ============================================
 // Por etiqueta
 // ============================================
+
+// Solo si algo del periodo lleva lugar (places.js); un rango de más de un año no trae métricas
+function renderByPlace({ metrics }) {
+    if (!metrics || !metrics.by_place || !metrics.by_place.length) return null;
+    return reportCard('Por lugar', barList(placeRows(metrics.by_place, formatDuration), metrics.total_seconds), placeNote());
+}
 
 function renderByTag({ tagSummary }) {
     const used = tagSummary.summaries.filter(t => t.total_seconds > 0)
@@ -869,7 +878,7 @@ function renderBySource({ sessions }) {
 // Sheets. Se arma en el navegador con los mismos endpoints de la vista.
 
 const CSV_HEADER = ['Fecha', 'Inicio', 'Fin', 'Duración', 'Horas', 'Tarea', 'Proyecto', 'Grupo', 'Etiquetas', 'Origen',
-    'Nota'];
+    'Nota', 'Lugar'];
 
 function csvCell(value) {
     let text = value === null || value === undefined ? '' : String(value);
@@ -914,6 +923,7 @@ function buildTimeCsv(sessions, tasks, projects, tags) {
                 tagNames.join(', '),
                 sourceLabel[s.source] || s.source,
                 s.note || '',
+                (placeById(s.place_id) || {}).name || '',
             ];
         });
     // BOM: sin él, Excel abre el UTF-8 como Latin-1 y rompe los acentos

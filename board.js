@@ -1362,6 +1362,7 @@ function renderCardModal() {
     renderCardColumnSelect(task);
     renderCardProjectSelect(task);
     renderCardEstimate(task);
+    renderCardPlace(task);
     renderCardTagRow(task);
     if (isTagPickerOpen()) renderTagPicker(task);
     renderCardChecklist();
@@ -1938,6 +1939,7 @@ async function reloadConfig() {
         apiFetch('/api/boards?include_inactive=true'),
         apiFetch('/api/tags'),
         apiFetch('/api/projects?include_inactive=true'),
+        loadPlaces(),
     ]);
     configState.boards = data.boards;
     configState.tags = tagsData.tags;
@@ -2093,6 +2095,7 @@ function renderConfig() {
 
     renderConfigProjects();
     renderConfigTags();
+    renderConfigPlaces();
 
     configColumnsEl.innerHTML = '';
     const board = configBoard();

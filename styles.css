@@ -641,8 +641,88 @@ body {
     margin: 0 auto;
 }
 
-.pomodoro-bar-label {
+.pomodoro-bar-main {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+/* places.js. The padding makes the tap comfortable without making the bar taller */
+.pomodoro-bar-place {
+    max-width: 100%;
+    margin: 0 0 -8px -8px;
+    padding: 3px 8px 8px;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.pomodoro-bar-place:hover {
+    color: var(--accent);
+}
+
+.pomodoro-bar-place[hidden] {
+    display: none;
+}
+
+.timer-place-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.timer-place-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.timer-place-option:hover {
+    background: var(--bg-hover);
+}
+
+.timer-place-option[aria-pressed="true"] {
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.config-board-places-title {
+    margin-top: 12px;
+}
+
+.config-board-place {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 0.9rem;
+}
+
+.config-board-place span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pomodoro-bar-label {
+    max-width: 100%;
     font-size: 0.85rem;
     font-weight: 500;
     white-space: nowrap;
@@ -4426,6 +4506,16 @@ body.board-wide .board-column {
     height: 8px;
     border-radius: 50%;
     background: var(--accent);
+}
+
+.saved-report-text + .report-bars {
+    margin-top: 12px;
+}
+
+.report-bar-detail {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
 }
 
 .report-bar-note {

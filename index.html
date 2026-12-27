@@ -434,7 +434,11 @@
     <div id="pomodoroBar" class="pomodoro-bar hidden">
         <div class="pomodoro-bar-progress" id="pomodoroBarProgress"></div>
         <div class="pomodoro-bar-content">
-            <span class="pomodoro-bar-label" id="pomodoroBarLabel" aria-live="polite">Enfoque</span>
+            <span class="pomodoro-bar-main">
+                <span class="pomodoro-bar-label" id="pomodoroBarLabel" aria-live="polite">Enfoque</span>
+                <!-- Where this time is being worked (places.js): a tap changes it for this record only -->
+                <button type="button" class="pomodoro-bar-place" id="pomodoroBarPlaceBtn" hidden></button>
+            </span>
             <span class="pomodoro-bar-time" id="pomodoroBarTime">25:00</span>
             <!-- Solo con el cronómetro: sumarle el tiempo de antes de darle ▶ -->
             <button type="button" class="pomodoro-bar-btn hidden" id="pomodoroBarAdjustBtn" aria-label="Ajustar la hora de inicio" title="Ajustar la hora de inicio">✎</button>
@@ -442,6 +446,17 @@
             <button type="button" class="pomodoro-bar-btn" id="pomodoroBarStopBtn" aria-label="Detener">■</button>
             <!-- Modo mensaje (sin timer corriendo): avisos y la oferta de descanso -->
             <span class="pomodoro-bar-actions" id="pomodoroBarActions"></span>
+        </div>
+    </div>
+
+    <!-- The place of the running time (places.js, openTimerPlace) -->
+    <div id="timerPlaceModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content setup-modal" style="max-width: 400px;" role="dialog" aria-modal="true" aria-labelledby="timerPlaceTitle">
+            <button class="modal-close" type="button" id="closeTimerPlaceBtn" aria-label="Cerrar">&times;</button>
+            <h2 class="modal-title" id="timerPlaceTitle">¿Dónde estás?</h2>
+            <p class="setup-subtitle">Solo para este registro. El lugar de siempre se elige en la tarjeta o en Organizar.</p>
+            <div class="timer-place-list" id="timerPlaceList"></div>
         </div>
     </div>
 
@@ -998,6 +1013,10 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label for="logTimePlace">Lugar (opcional)</label>
+                    <select id="logTimePlace"></select>
+                </div>
+                <div class="form-group">
                     <label for="logTimeNote">Nota (opcional)</label>
                     <input type="text" id="logTimeNote" maxlength="200" placeholder="Qué hiciste en ese rato">
                 </div>
@@ -1281,6 +1300,11 @@
                         <span>min</span>
                     </div>
                 </div>
+                <!-- places.js. Vacío = el del tablero -->
+                <label class="card-field">
+                    <span>Lugar</span>
+                    <select id="cardPlace"></select>
+                </label>
             </div>
             <!-- "＋ Nuevo proyecto…" del select abre esta fila: se crea sin salir de la tarjeta -->
             <form class="card-new-project hidden" id="cardNewProjectForm">
@@ -1422,6 +1446,20 @@
                 <div id="configArchivedProjects" class="config-archived"></div>
             </section>
 
+            <!-- places.js -->
+            <section class="config-section">
+                <h3 class="config-section-title">Lugares</h3>
+                <p class="config-hint">Dónde trabajas, para verlo en Reportes. Cada registro de tiempo guarda su lugar: cambiarlo aquí o en una tarjeta no toca lo ya registrado.</p>
+                <div id="configPlaces" class="config-list"></div>
+                <form id="configPlaceForm" class="config-add-row">
+                    <input type="color" id="configPlaceColor" value="#16a085" class="config-color" aria-label="Color del lugar nuevo">
+                    <input type="text" maxlength="40" placeholder="Nuevo lugar (ej: Biblioteca)" aria-label="Nombre del lugar nuevo">
+                    <button type="submit" aria-label="Crear lugar">+</button>
+                </form>
+                <p class="config-hint config-board-places-title">El lugar de cada tablero. Una tarea puede llevar el suyo, en su tarjeta.</p>
+                <div id="configBoardPlaces"></div>
+            </section>
+
             <section class="config-section">
                 <h3 class="config-section-title">Etiquetas</h3>
                 <p class="config-hint">Borrar una etiqueta solo la quita de sus tareas: las tareas y su tiempo no cambian.</p>
@@ -1498,6 +1536,7 @@
     <script src="projects.js"></script>
     <script src="board.js"></script>
     <script src="pomodoro.js"></script>
+    <script src="places.js"></script>
     <script src="reports.js"></script>
     <script src="project-overview.js"></script>
     <script src="costs.js"></script>
