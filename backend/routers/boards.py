@@ -13,6 +13,7 @@ from backend.auth import get_current_user
 from backend.boards import (
     COLUMN_CATEGORIES, add_board_with_columns, ensure_user_setup, get_owned_board,
 )
+from backend.places import own_place
 
 router = APIRouter(tags=["boards"])
 
@@ -37,6 +38,7 @@ def _board_response(session: Session, board: Board) -> BoardResponse:
         name=board.name,
         order=board.order,
         is_active=board.is_active,
+        place_id=board.place_id,
         created_at=board.created_at,
         columns=[ColumnResponse.model_validate(c) for c in columns],
     )
@@ -125,8 +127,11 @@ def update_board(
     """Renombra, reordena o archiva un tablero. El último activo no se archiva."""
     board = get_owned_board(session, current_user.id, board_id)
 
-    update_data = {k: v for k, v in board_in.model_dump(exclude_unset=True).items() if v is not None}
+    # place_id: null sí significa algo (quitarle el lugar)
+    update_data = {k: v for k, v in board_in.model_dump(exclude_unset=True).items() if v is not None or k == "place_id"}
 
+    if update_data.get("place_id") is not None:
+        own_place(session, current_user.id, update_data["place_id"])
     if "name" in update_data:
         update_data["name"] = _clean_name(update_data["name"])
         if _board_name_taken(session, current_user.id, update_data["name"], exclude_id=board.id):

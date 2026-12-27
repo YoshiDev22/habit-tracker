@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from dotenv import load_dotenv
 
+from backend.routers import places
 from backend import novedades, privacy
 from backend.database import create_db_and_tables, check_pending_migrations
 from backend.routers import auth, habits, projects, tasks, pomodoro, boards, tags, costs, days, metrics, reports, notices, feedback, finance, finance_budget
@@ -55,6 +56,7 @@ app.include_router(tasks.router, prefix="/api/tasks")
 app.include_router(pomodoro.router, prefix="/api/pomodoro")
 app.include_router(boards.router, prefix="/api/boards")
 app.include_router(tags.router, prefix="/api/tags")
+app.include_router(places.router, prefix="/api/places")
 app.include_router(costs.router, prefix="/api/costs")
 app.include_router(days.router, prefix="/api/days")
 app.include_router(metrics.router, prefix="/api/metrics")
@@ -178,6 +180,12 @@ def notifications_js():
 def workdays_js():
     """Serve workdays.js"""
     return frontend_file("workdays.js")
+
+
+@app.get("/places.js")
+def places_js():
+    """Serve places.js"""
+    return frontend_file("places.js")
 
 
 @app.get("/settings.js")

@@ -323,6 +323,22 @@ class Habit(SQLModel, table=True):
     created_at: date_type = Field(default_factory=date_type.today)
 
 
+class Place(SQLModel, table=True):
+    """
+    Where the user works (BACKLOG 33): "Escuela", "Casa"… Each account starts with
+    five (backend/places.py) and renames, colors, arranges or adds. One with time
+    records can't be deleted. NEW table: create_all(), no migration.
+    """
+    __tablename__ = "places"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_places_user_name"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    name: str
+    color: Optional[str] = Field(default=None)
+    order: int = Field(default=0)
+
+
 class Board(SQLModel, table=True):
     """
     Tablero kanban: "Escuela", "Área de ventas"... Cada uno tiene sus propias
@@ -346,6 +362,9 @@ class Board(SQLModel, table=True):
 
     # Si es False, el tablero está "archivado": se oculta y conserva todo
     is_active: bool = Field(default=True)
+
+    # Where its tasks are worked on, unless one says otherwise. ADDED column (migrate.py)
+    place_id: Optional[int] = Field(default=None, foreign_key="places.id")
 
     created_at: date_type = Field(default_factory=date_type.today)
 
@@ -563,6 +582,9 @@ class Task(SQLModel, table=True):
     # así que ninguna tarea vieja queda con un estimado inventado.
     estimate_minutes: Optional[int] = Field(default=None)
 
+    # Where this task is worked on; NULL = wherever its board says. ADDED column (migrate.py)
+    place_id: Optional[int] = Field(default=None, foreign_key="places.id")
+
 
 class Tag(SQLModel, table=True):
     """
@@ -679,6 +701,10 @@ class PomodoroSession(SQLModel, table=True):
     mode: str = Field(default="focus", index=True)  # focus | short_break | long_break
     was_completed: bool = Field(default=True)
     note: Optional[str] = Field(default=None)
+
+    # Where it was done, saved with the record (backend/places.py): changing the board or
+    # the task later doesn't touch it. NULL = not said. ADDED column (migrate.py)
+    place_id: Optional[int] = Field(default=None, foreign_key="places.id")
 
     # "timer": la midió el cronómetro. "manual": la escribió el usuario a
     # posteriori. Columna AÑADIDA a una tabla existente, así que necesita

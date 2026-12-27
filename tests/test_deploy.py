@@ -203,3 +203,40 @@ def test_a_dev_base_with_the_first_feedback_table_gets_user_note():
     started = subprocess.run([sys.executable, "-c", "import backend.main"], cwd=ROOT, env=env,
                              capture_output=True, text=True, encoding="utf-8")
     assert started.returncode == 0, started.stderr
+
+
+def test_boards_tasks_and_time_get_their_place_column():
+    """A base from before places (BACKLOG 33): the three columns arrive empty, and no board,
+    task or time record changes or gets a place nobody chose."""
+    db = TMP / "before_places.db"
+    load_sql_fixture(db, "db_v1_9")
+    conn = sqlite3.connect(db)
+    # boards as 1.34 created it (this base is from before the boards)
+    conn.execute("""CREATE TABLE boards (
+        id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, name VARCHAR NOT NULL, "order" INTEGER NOT NULL,
+        is_active BOOLEAN NOT NULL, created_at DATE NOT NULL)""")
+    conn.execute("INSERT INTO boards VALUES (1, 1, 'Mi tablero', 0, 1, '2026-10-01')")
+    conn.commit()
+    tables = ("boards", "tasks", "pomodoro_sessions")
+    old_columns = {t: ", ".join(f'"{row[1]}"' for row in conn.execute(f"PRAGMA table_info({t})")) for t in tables}
+    before = {t: conn.execute(f"SELECT {old_columns[t]} FROM {t}").fetchall() for t in tables}
+    conn.close()
+    assert all(before.values())
+
+    env = {**os.environ, "DATABASE_URL": f"sqlite:///{db.as_posix()}", "PYTHONIOENCODING": "utf-8"}
+    started = subprocess.run([sys.executable, "-c", "import backend.main"], cwd=ROOT, env=env,
+                             capture_output=True, text=True, encoding="utf-8")
+    assert started.returncode != 0 and all(f"{t}.place_id" in started.stderr for t in tables), started.stderr
+
+    first = run_migrate(db)
+    assert first.returncode == 0, first.stderr
+    assert all(f"{t}.place_id" in first.stdout for t in tables), first.stdout
+    assert "nothing, already up to date" in run_migrate(db).stdout
+    conn = sqlite3.connect(db)
+    for t in tables:
+        assert conn.execute(f"SELECT {old_columns[t]} FROM {t}").fetchall() == before[t]
+        assert conn.execute(f"SELECT COUNT(*) FROM {t} WHERE place_id IS NOT NULL").fetchone()[0] == 0
+    conn.close()
+    started = subprocess.run([sys.executable, "-c", "import backend.main"], cwd=ROOT, env=env,
+                             capture_output=True, text=True, encoding="utf-8")
+    assert started.returncode == 0, started.stderr

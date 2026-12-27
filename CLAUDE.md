@@ -70,6 +70,7 @@ habit-tracker/
 │   ├── costing.py         # Dinero del plan maker: mano de obra, gastos, costo y margen (centavos)
 │   ├── recurring_costs.py # Gastos repartidos (filas por proyecto) y recurrentes (sus cobros)
 │   ├── series.py          # La regla de la serie de cobros y el periodo (mes o quincena), sin base
+│   ├── places.py          # Lugares: los cinco de inicio y cuál le toca a un registro
 │   ├── finance.py         # Finanzas personales: lo de inicio, el resumen y los fijos (épica 37)
 │   ├── finance_yield.py   # Finanzas: rendimiento diario (estimado) y plazos fijos (vencimientos)
 │   ├── finance_loans.py   # Finanzas: préstamos (lo pagado a capital e intereses, su tabla de amortización)
@@ -132,6 +133,7 @@ habit-tracker/
 ├── projects.js            # Tabs con swipe, vista Lista (proyectos y tareas), menú y borrado de proyecto
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar" (tableros, columnas, etiquetas)
 ├── pomodoro.js            # Timer, persistencia local y envío de sesiones
+├── places.js              # Lugares: Organizar, la tarjeta, 📍 de la barra, el registro a mano y sus barras
 ├── reports.js             # Vista Reportes: rango, gráficas SVG y desgloses (solo lee)
 ├── project-overview.js    # Ficha de proyecto: tiempo por tarea, etiqueta y mes (solo lee)
 ├── costs.js               # Pestaña Costos (plan Maker): resumen, hoja de gastos, pegar/CSV, categorías
@@ -310,6 +312,15 @@ Lo que no se deduce leyendo los modelos:
   "Mover a…", palomita) la deja **arriba** de la nueva (`_first_order()`, 1.24); arrastrar
   manda el orden exacto después con `/reorder`. `completed_at` se pone al PASAR a
   hecha (con `?today=`), y moverla entre dos columnas `done` conserva la fecha.
+- **Lugar** (BACKLOG 33, `backend/places.py`): `places` por cuenta y `place_id` en `boards`,
+  `tasks` y `pomodoro_sessions` (columnas en `migrate.py`). Gana el más específico: el registro, la
+  tarea, su tablero. El `POST /api/pomodoro` sin `place_id` toma el que toca (`default_place_id()`),
+  con `null` queda sin lugar, y **se guarda en el registro**: cambiar después el tablero o la tarea no
+  toca el historial, y los registros de antes quedan en NULL. Un lugar con registros no se borra (409);
+  sin ellos, sus tableros y tareas quedan sin lugar. Un `place_id` que ya no existe es 404, salvo del
+  timer, que se guarda igual con el que toca: un 404 lo dejaría para siempre en la cola del dispositivo.
+  `by_place` (`metrics.py`) cruza lugar con parte del día y días no hábiles, y viene vacío si nadie lo
+  usa. **No se manda a la IA**: ni `by_place` ni `text.places`, que por eso es una clave aparte.
 - **El tiempo es de la tarea**: cambiarle el proyecto a una tarea mueve el `project_id` de
   sus sesiones. El tiempo registrado sin tarea no se toca.
 - **`Task.estimate_minutes`** (Fase 4, columna en `migrate.py`): NULL = sin estimado, de 1 a
@@ -822,6 +833,7 @@ orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `fin
 <script src="projects.js"></script> <!-- define projectsState y projectsChangedHooks -->
 <script src="board.js"></script>    <!-- usa los dos; su loadBoard corre antes que los selects del pomodoro -->
 <script src="pomodoro.js"></script>
+<script src="places.js"></script>       <!-- usa board.js y pomodoro.js; projects.js y reports.js la llaman ya cargada -->
 <script src="reports.js"></script>  <!-- solo lee: usa helpers de script.js, habits.js y projects.js -->
 <script src="project-overview.js"></script> <!-- la ficha: usa barList y summaryStat de reports.js -->
 <script src="costs.js"></script>    <!-- pestaña Costos: usa formatMoney y CURRENCIES de project-overview.js -->

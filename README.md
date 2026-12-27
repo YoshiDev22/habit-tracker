@@ -244,6 +244,7 @@ Los endpoints se agrupan por módulo, todos con prefijo `/api`:
 | `/api/boards` | Tableros y sus columnas |
 | `/api/tasks` | Tareas (tarjetas), con su estimado, su checklist y sus comentarios |
 | `/api/tags` | Etiquetas y tiempo por etiqueta |
+| `/api/places` | Lugares donde se trabaja (tablero, tarea y cada registro) |
 | `/api/pomodoro` | Registro y estadísticas de sesiones |
 | `/api/costs` | Plan Maker: gastos de cada proyecto, importación, categorías, resumen de costo y margen, y estimado contra real |
 
@@ -321,6 +322,7 @@ habit-tracker/
 ├── projects.js            # Tabs con swipe, vista Lista de proyectos
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar"
 ├── pomodoro.js            # Timer y envío de sesiones
+├── places.js              # Lugares: dónde se trabajó
 ├── reports.js             # Vista Reportes
 ├── project-overview.js    # Ficha de proyecto (tiempo, costeo y estimados)
 ├── costs.js               # Vista Costos (plan Maker)

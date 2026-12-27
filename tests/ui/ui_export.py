@@ -58,7 +58,7 @@ async def main():
         rows = list(csv.reader(io.StringIO(text.lstrip("﻿"))))
         header, body = rows[0], rows[1:]
         check(header == ["Fecha", "Inicio", "Fin", "Duración", "Horas", "Tarea", "Proyecto", "Grupo", "Etiquetas", "Origen",
-                         "Nota"],
+                         "Nota", "Lugar"],
               f"header ({header})")
         check(len(body) == len(focus), f"one row per focus entry ({len(body)} / {len(focus)})")
         hours = round(sum(float(r[4]) for r in body), 2)

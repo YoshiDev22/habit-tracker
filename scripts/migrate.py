@@ -125,6 +125,10 @@ MIGRATIONS = [
     {"table": "fin_loan_rows", "column": "charges_cents", "type": "INTEGER", "default": 0, "new_table": True},
     # Grupos de proyectos (1.34): el grupo de un proyecto. Nace NULL: nadie queda en un grupo
     {"table": "projects", "column": "parent_id", "type": "INTEGER"},
+    # Lugar (BACKLOG 33). Nacen NULL: nada de lo ya registrado recibe un lugar inventado
+    {"table": "boards", "column": "place_id", "type": "INTEGER", "new_table": True},
+    {"table": "tasks", "column": "place_id", "type": "INTEGER"},
+    {"table": "pomodoro_sessions", "column": "place_id", "type": "INTEGER"},
 ]
 
 # La nota que pomodoro.js (POMO_AUTOCLOSE_NOTE) le ponía a un cronómetro cerrado

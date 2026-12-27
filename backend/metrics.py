@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 from sqlmodel import Session, select
 
 from backend.days import work_calendar
-from backend.models import PomodoroSession, Project, Tag, Task, TaskTag, User
+from backend.models import Place, PomodoroSession, Project, Tag, Task, TaskTag, User
 
 NIGHT_FROM = time(23, 0)          # "sesiones nocturnas: después de las 23 h"
 NIGHT_UNTIL = time(5, 0)          # ...y de madrugada
@@ -28,6 +28,9 @@ AFTERNOON_FROM = time(16, 0)      # "0.9 h después de las 16 h"
 LONG_SESSION_SECONDS = 4 * 3600   # el brief las listaba aparte
 POMODORO_CUT_MARGIN = 60          # un pomodoro de 25 min con menos de 24 está cortado
 TOP_TASKS = 10
+# The hours of the day a place is crossed with ("office work taken home at night"),
+# each from its start to the next one's
+DAY_PARTS = (("early", time(0)), ("morning", time(5)), ("afternoon", time(12)), ("evening", time(19)))
 
 
 def _local(moment: datetime, zone) -> datetime:
@@ -53,6 +56,47 @@ def _is_night(start: datetime, end: datetime) -> bool:
     if end.date() > start.date():
         return True
     return any(t.time() >= NIGHT_FROM or t.time() < NIGHT_UNTIL for t in (start, end))
+
+
+def _day_parts(start: datetime, end: datetime, seconds: int) -> Counter:
+    """How many of a session's seconds fall in each part of the day. A paused session
+    lasts less than its clock says, so the seconds go in proportion and add up exactly.
+    Before 5:00 still counts as the night before."""
+    parts = Counter()
+    edges = []
+    day = start.date()
+    while day <= end.date():
+        edges += [(datetime.combine(day, at, tzinfo=start.tzinfo), name) for name, at in DAY_PARTS]
+        day += timedelta(days=1)
+    edges.append((datetime.combine(day, time(0), tzinfo=start.tzinfo), None))
+    for (since, name), (until, _) in zip(edges, edges[1:]):
+        parts["night" if name in ("early", "evening") else name] += _overlap_seconds(start, end, since, until)
+    span = sum(parts.values())
+    if not span:
+        return Counter({max(parts, key=parts.get) if parts else "morning": seconds})
+    shares = Counter({name: value * seconds // span for name, value in parts.items() if value})
+    shares[shares.most_common(1)[0][0]] += seconds - sum(shares.values())
+    return shares
+
+
+def _by_place(rows, calendar, places: Dict[int, Place], total: int) -> List[dict]:
+    """Time per place, the longest first, with the part of the day and how much was on
+    non-working days. The records without a place are one more row (place_id None)."""
+    out: Dict[Optional[int], dict] = {}
+    for s, start, end in rows:
+        place = places.get(s.place_id)
+        entry = out.setdefault(place.id if place else None, {
+            "place_id": place.id if place else None, "name": place.name if place else "Sin lugar",
+            "color": place.color if place else None, "seconds": 0,
+            "morning_seconds": 0, "afternoon_seconds": 0, "night_seconds": 0, "off_day_seconds": 0})
+        entry["seconds"] += s.duration_seconds
+        for part, seconds in _day_parts(start, end, s.duration_seconds).items():
+            entry[f"{part}_seconds"] += seconds
+        if not calendar.is_workday(s.session_date):
+            entry["off_day_seconds"] += s.duration_seconds
+    for entry in out.values():
+        entry["pct"] = round(entry["seconds"] * 100 / total) if total else None
+    return sorted(out.values(), key=lambda e: (e["place_id"] is None, -e["seconds"]))
 
 
 def compute_metrics(session: Session, user: User, date_from: date_type, date_to: date_type,
@@ -96,6 +140,10 @@ def compute_metrics(session: Session, user: User, date_from: date_type, date_to:
     workdays = [d for d in days if calendar.is_workday(d)]
     active_days = sorted(d for d in by_day if by_day[d] > 0)
     active_values = [by_day[d] for d in active_days]
+
+    # Lugar: [] mientras la cuenta no lo use en el periodo
+    places = {p.id: p for p in session.exec(select(Place).where(Place.user_id == user.id)).all()}
+    by_place = _by_place(rows, calendar, places, total) if any(s.place_id in places for s in sessions) else []
 
     # Origen y pomodoros
     by_source = Counter()
@@ -276,6 +324,7 @@ def compute_metrics(session: Session, user: User, date_from: date_type, date_to:
         "by_group": groups_out,
         "top_tasks": tasks_out,
         "by_tag": tags_out,
+        "by_place": by_place,
         "untagged_seconds": untagged,
         "top_project_tags": top_project_tags,
         "to_review": {

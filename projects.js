@@ -432,10 +432,11 @@ function buildSessionRow(session, detail) {
     when.className = 'session-when';
     when.textContent = `${formatShortDate(session.session_date)} · ${formatClockRange(session)} · ${formatDuration(session.duration_seconds)}`;
     body.appendChild(when);
-    if (detail) {
+    const place = placeById(session.place_id);
+    if (detail || place) {
         const detailEl = document.createElement('span');
         detailEl.className = 'session-detail';
-        detailEl.textContent = detail;
+        detailEl.textContent = [detail, place ? `📍 ${place.name}` : ''].filter(Boolean).join(' · ');
         body.appendChild(detailEl);
     }
 

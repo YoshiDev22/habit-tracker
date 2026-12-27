@@ -155,7 +155,8 @@ def ai_payload(kind: str, metrics: dict, written: Optional[dict] = None) -> dict
     if subject != "time":
         return {"period": KIND_NAME[period], "report": subject, "metrics": _compact(metrics),
                 "already_written": _already_written(written)}
-    m = _compact({k: v for k, v in metrics.items() if k != "by_source"})
+    # by_place stays home: where the person works is not needed to suggest next steps
+    m = _compact({k: v for k, v in metrics.items() if k not in ("by_source", "by_place")})
     if metrics.get("schedule"):
         m["schedule"] = {"usual_start": _clock(metrics["schedule"]["usual_start"]),
                          "usual_end": _clock(metrics["schedule"]["usual_end"])}

@@ -82,6 +82,31 @@ def test_project_finance(seeded):
     assert api.call("GET", url, expect=200)[1]["hourly_rate_cents"] == 35000
 
 
+def test_places(seeded):
+    api, other, m = seeded["api"], seeded["other"], mine(seeded)
+    _, places = api.call("GET", "/api/places", expect=200)
+    place = places["places"][0]
+    _, theirs = other.call("GET", "/api/places", expect=200)
+    assert place["id"] not in {p["id"] for p in theirs["places"]}
+    assert other.call("PATCH", f"/api/places/{place['id']}", {"name": "hack"})[0] == 404
+    assert other.call("DELETE", f"/api/places/{place['id']}")[0] == 404
+    # Nor use it: in my board, my task or my time
+    _, bl = other.call("GET", "/api/boards", expect=200)
+    assert other.call("PATCH", f"/api/boards/{bl['boards'][0]['id']}", {"place_id": place["id"]})[0] == 404
+    _, task = other.call("POST", "/api/tasks", {"title": "suya"}, expect=201)
+    assert other.call("PATCH", f"/api/tasks/{task['id']}", {"place_id": place["id"]})[0] == 404
+    record = {"task_id": task["id"], "session_date": date.today().isoformat(), "started_at": "2026-09-01T10:00:00",
+              "ended_at": "2026-09-01T11:00:00", "duration_seconds": 3600, "place_id": place["id"], "source": "manual"}
+    assert other.call("POST", "/api/pomodoro", record)[0] == 404
+    _, saved = other.call("POST", "/api/pomodoro", {**record, "place_id": None}, expect=201)
+    assert other.call("PATCH", f"/api/pomodoro/{saved['id']}", {"place_id": place["id"]})[0] == 404
+    # The timer's own time is never lost over a place: it is saved without it
+    _, timed = other.call("POST", "/api/pomodoro", {**record, "source": "stopwatch"}, expect=201)
+    assert timed["place_id"] is None
+    assert api.call("GET", "/api/places", expect=200)[1]["places"][0]["session_count"] == 0
+    assert m["task"]["place_id"] is None
+
+
 def test_tags(seeded):
     m = mine(seeded)
     other = seeded["other"]

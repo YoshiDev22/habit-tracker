@@ -446,6 +446,7 @@ class BoardUpdate(SQLModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=60)
     order: Optional[int] = None
     is_active: Optional[bool] = None  # False = archivar (conserva todo)
+    place_id: Optional[int] = None    # el lugar por defecto de sus tareas; null lo quita
 
 
 class BoardResponse(SQLModel):
@@ -454,6 +455,7 @@ class BoardResponse(SQLModel):
     name: str
     order: int
     is_active: bool
+    place_id: Optional[int] = None
     created_at: date_type
     columns: List[ColumnResponse] = []
 
@@ -462,6 +464,41 @@ class BoardListResponse(SQLModel):
     """Lista de tableros del usuario"""
     boards: List[BoardResponse]
     total: int
+
+
+# ==================== Lugares ====================
+
+class PlaceCreate(SQLModel):
+    name: str = Field(min_length=1, max_length=40)
+    color: Optional[str] = None
+
+    @field_validator("color")
+    @classmethod
+    def validate_color(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_hex_color(v)
+
+
+class PlaceUpdate(SQLModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=40)
+    color: Optional[str] = None
+    order: Optional[int] = None
+
+    @field_validator("color")
+    @classmethod
+    def validate_color(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_hex_color(v)
+
+
+class PlaceResponse(SQLModel):
+    id: int
+    name: str
+    color: Optional[str] = None
+    order: int
+    session_count: int = 0    # with records it can't be deleted
+
+
+class PlaceListResponse(SQLModel):
+    places: List[PlaceResponse]
 
 
 # ==================== Project Schemas ====================
@@ -1009,6 +1046,7 @@ class TaskUpdate(SQLModel):
     tag_ids: Optional[List[int]] = None  # reemplaza TODAS las etiquetas; [] las quita
     # Minutos; null lo borra. Para todos, con o sin el plan maker
     estimate_minutes: Optional[int] = Field(default=None, ge=1, le=ESTIMATE_MAX_MINUTES)
+    place_id: Optional[int] = None    # null = el de su tablero
 
 
 class TaskReorder(SQLModel):
@@ -1030,6 +1068,7 @@ class TaskResponse(SQLModel):
     completed_at: Optional[date_type] = None
     created_at: date_type
     estimate_minutes: Optional[int] = None
+    place_id: Optional[int] = None    # el suyo; sin él, el de su tablero
 
     # Para pintar la tarjeta sin pedir el detalle de cada tarea
     checklist_total: int = 0
@@ -1207,6 +1246,8 @@ class PomodoroSessionCreate(SQLModel):
     idempotency_key: Optional[str] = Field(default=None, max_length=64)
     # Un cronómetro que llegó al tope de 8 h sin que nadie dijera cuánto se trabajó
     needs_review: Optional[bool] = False
+    # Sin mandarlo, el de la tarea o el de su tablero (backend/places.py); null = sin lugar
+    place_id: Optional[int] = None
 
     @field_validator("mode")
     @classmethod
@@ -1239,6 +1280,7 @@ class PomodoroSessionUpdate(SQLModel):
     ended_at: Optional[datetime] = None
     duration_seconds: Optional[int] = None
     note: Optional[str] = Field(default=None, max_length=200)
+    place_id: Optional[int] = None    # null = sin lugar
 
 
 class PomodoroSessionResponse(SQLModel):
@@ -1256,6 +1298,7 @@ class PomodoroSessionResponse(SQLModel):
     note: Optional[str] = None
     source: str = "timer"
     needs_review: bool = False
+    place_id: Optional[int] = None
     created_at: date_type
 
     model_config = ConfigDict(from_attributes=True)

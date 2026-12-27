@@ -30,6 +30,7 @@ CUT_NOTICE_RATIO = 0.5
 RECURRING_MIN = 3           # sesiones y días para llamar "constante" a una tarea
 MAX_ITEMS = 6
 MAX_NEXT = 4
+PLACE_NOTICE_SECONDS = 30 * 60   # menos, de noche o en descanso, no vale la pena decirlo
 # Una tarea con nombre poco descriptivo: dos palabras o menos y una de estas al
 # principio, o una fecha en el nombre ("Tarea 08/09/26")
 VAGUE_WORDS = {"ajuste", "ajustes", "cambio", "cambios", "varios", "varias", "pendiente", "pendientes",
@@ -241,6 +242,26 @@ def _group_line(m: dict) -> Optional[str]:
     return None
 
 
+def _places(m: dict) -> str:
+    """Where the time was spent (BACKLOG 33), and the work done at night or on days off,
+    with its place: that is how work taken home shows. Its own key, out of what the AI
+    receives (WRITTEN_KEYS in report_ai.py). Reports from before places don't have it."""
+    rows = m.get("by_place") or []
+    named = [p for p in rows if p["place_id"] is not None]
+    if not named:
+        return ""
+    share = ["{} en {} ({} %)".format(hours(p["seconds"]), p["name"], p["pct"]) for p in named[:4]]
+    text = f"Trabajaste {_join(share)}."
+    for key, when in (("night_seconds", "De noche (después de las 19 h)"), ("off_day_seconds", "En días no hábiles")):
+        late = sorted((p for p in named if p[key] >= PLACE_NOTICE_SECONDS), key=lambda p: -p[key])
+        if late:
+            detail = ["{} en {}".format(hours(p[key]), p["name"]) for p in late[:3]]
+            text += f" {when}: {_join(detail)}."
+    if len(rows) > len(named):
+        text += f" Sin lugar anotado: {hours(rows[-1]['seconds'])}."
+    return text
+
+
 def _work_days_word(n: int) -> str:
     return f"{n} {'día' if n == 1 else 'días'} de trabajo"
 
@@ -358,6 +379,7 @@ def build_text(kind: str, m: dict) -> dict:
             "patterns": [],
             "legibility": [],
             "observations": [],
+            "places": "",
             "comparison": "",
             "next_steps": [],
             "closing": {"well_done": "", "tip": "Cuando registres tiempo, este reporte mostrará en qué se fue."},
@@ -368,6 +390,7 @@ def build_text(kind: str, m: dict) -> dict:
         "patterns": _patterns(kind, m),
         "legibility": _legibility(m),
         "observations": _observations(kind, m),
+        "places": _places(m),
         "comparison": _comparison(kind, m),
         "next_steps": _next_steps(kind, m),
         "closing": _closing(kind, m),
