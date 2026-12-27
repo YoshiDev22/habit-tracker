@@ -5,6 +5,8 @@ from typing import Optional, Dict, List
 from datetime import date as date_type, datetime
 from sqlalchemy import JSON
 
+from backend.tabs import TABS
+
 
 # ==================== Auth Schemas ====================
 
@@ -53,8 +55,22 @@ class UserResponse(SQLModel):
     pomodoro_long_break_seconds: Optional[int] = None
     # Todos los de backend/modules.py, por nombre ("habits", "maker")
     modules: Dict[str, ModuleState] = {}
+    # Every tab of backend/tabs.py, in this account's order
+    tab_order: List[str] = []
     # Borrado programado ("irme unos días"): la app ofrece conservar la cuenta
     delete_after: Optional[datetime] = None
+
+
+class TabOrderUpdate(SQLModel):
+    """All the tabs, in the new order"""
+    order: List[str] = Field(max_length=len(TABS))
+
+    @field_validator("order")
+    @classmethod
+    def every_tab_once(cls, value):
+        if sorted(value) != sorted(TABS):
+            raise ValueError("El orden lleva cada pestaña una sola vez")
+        return value
 
 
 POMODORO_FIELDS = ("pomodoro_focus_seconds", "pomodoro_short_break_seconds", "pomodoro_long_break_seconds")

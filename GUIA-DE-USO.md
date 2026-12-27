@@ -113,6 +113,10 @@ vez, si aún no sigues ningún hábito, abre directo en *Hábitos*. Los hábitos
   (en minutos) con los nombres de tus proyectos, tareas y etiquetas, y lo que la app ya
   escribió; nunca tus registros uno por uno.
 - **Pomodoro**: las duraciones del enfoque y los descansos.
+- **Pestañas**: el orden en que las ves arriba, con las flechas o, con ratón, arrastrando el
+  asa ⠿. La primera es la que se abre al iniciar sesión, y deslizar en el celular sigue ese mismo
+  orden. Se guarda en tu cuenta, así que es igual en todos tus dispositivos. **Volver al orden de
+  siempre** lo deshace.
 - **Accesibilidad › Tamaño del texto**: agranda toda la app (Normal, Grande o Muy grande). Se
   aplica al momento y se queda en ese dispositivo, también en la app instalada y aunque
   cierres sesión.

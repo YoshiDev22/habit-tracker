@@ -699,6 +699,10 @@
                         <span class="settings-item-text"><strong>Pomodoro</strong><small>Duración del enfoque y los descansos</small></span>
                         <span class="settings-item-go" aria-hidden="true">›</span>
                     </button>
+                    <button type="button" class="settings-item" data-open="tabs">
+                        <span class="settings-item-text"><strong>Pestañas</strong><small>El orden en que las ves</small></span>
+                        <span class="settings-item-go" aria-hidden="true">›</span>
+                    </button>
                     <button type="button" class="settings-item" data-open="accessibility">
                         <span class="settings-item-text"><strong>Accesibilidad</strong><small>Tamaño del texto</small></span>
                         <span class="settings-item-go" aria-hidden="true">›</span>
@@ -893,6 +897,17 @@
                         <span class="config-pomo-status" id="configPomoStatus" role="status"></span>
                     </div>
                 </form>
+                    </div>
+                </section>
+
+                <!-- The order of the tabs (settings.js), saved in the account -->
+                <section class="settings-page" data-section="tabs" data-title="Pestañas">
+                    <div class="settings-body">
+                        <p class="config-hint">La primera de la lista queda a la izquierda, y es la que ves al iniciar sesión. El orden es el mismo en todos tus dispositivos.</p>
+                        <div id="tabOrderList" class="config-list" role="list" aria-label="Orden de las pestañas"></div>
+                        <button type="button" class="link-btn" id="tabOrderReset" hidden>Volver al orden de siempre</button>
+                        <p class="visually-hidden" id="tabOrderStatus" role="status"></p>
+                        <div id="tabOrderError" class="form-error hidden" role="alert"></div>
                     </div>
                 </section>
 

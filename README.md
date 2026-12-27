@@ -238,7 +238,7 @@ Los endpoints se agrupan por módulo, todos con prefijo `/api`:
 
 | Prefijo | Qué cubre |
 |---|---|
-| `/api/auth` | Registro, login, perfil y módulos de la cuenta (`/me/modules/{módulo}`) |
+| `/api/auth` | Registro, login, perfil, módulos (`/me/modules/{módulo}`) y orden de las pestañas (`/me/tabs`) de la cuenta |
 | `/api/habits` | Marcar un hábito por día, racha con escudos, pausas por vacaciones, hábitos de cada mes, reporte y definiciones |
 | `/api/projects` | CRUD de proyectos (etiquetas de las tareas), resumen de progreso, ficha (`/{id}/overview`) y costeo (`/{id}/finance`, plan Maker) |
 | `/api/boards` | Tableros y sus columnas |
@@ -290,6 +290,7 @@ habit-tracker/
 │   ├── database.py        # Engine SQLite, create_db_and_tables(), get_session()
 │   ├── models.py          # Tablas de hábitos, proyectos, tablero, tareas y pomodoro
 │   ├── schemas.py         # Esquemas de request/response
+│   ├── tabs.py            # Orden de las pestañas de cada cuenta
 │   ├── auth.py            # Hashing, JWT, get_current_user
 │   ├── boards.py          # "Sin asignar" y columnas de las tareas de cada usuario
 │   ├── modules.py         # Módulos de cada cuenta y sus valores por defecto

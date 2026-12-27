@@ -2,12 +2,13 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from sqlmodel import Session, select
 
 from backend.database import get_session
-from backend.models import User, UserModule
+from backend.models import User, UserModule, UserTabOrder
 from backend.modules import MODULES, resolve as resolve_module
-from backend.schemas import (UserCreate, UserUpdate, UserResponse, ModuleState, ModuleUpdate, Token, POMODORO_FIELDS,
+from backend.schemas import (UserCreate, UserUpdate, UserResponse, ModuleState, ModuleUpdate, TabOrderUpdate, Token, POMODORO_FIELDS,
                              PasswordChange, AccountDelete, DeletionScheduled, DELETE_CONFIRMATION)
 from backend.auth import (
     verify_password, 
@@ -17,6 +18,7 @@ from backend.auth import (
 )
 from backend.accounts import purge_user, schedule_deletion
 from backend.data_export import export_user
+from backend.tabs import TABS, resolve as resolve_tabs
 from backend import ratelimit, security_log
 
 router = APIRouter(tags=["auth"])
@@ -69,6 +71,8 @@ def user_response(session: Session, user: User) -> UserResponse:
     # expirado y model_dump() lo daría vacío; getattr lo recarga.
     response = UserResponse.model_validate(user)
     response.modules = {name: ModuleState(**state) for name, state in user_modules(session, user.id).items()}
+    tab_order = session.get(UserTabOrder, user.id)
+    response.tab_order = resolve_tabs(tab_order.tabs if tab_order else None)
     return response
 
 
@@ -328,4 +332,27 @@ def set_module_enabled(
         session.add(row)
         session.commit()
 
+    return user_response(session, current_user)
+
+
+@router.put("/me/tabs", response_model=UserResponse)
+def set_tab_order(body: TabOrderUpdate, session: Session = Depends(get_session),
+                  current_user: User = Depends(get_current_user)):
+    """The order of this account's tabs. Going back to the default one deletes
+    the row: nothing is stored for what already comes that way."""
+    row = session.get(UserTabOrder, current_user.id)
+    if body.order == list(TABS):
+        if row:
+            session.delete(row)
+    else:
+        row = row or UserTabOrder(user_id=current_user.id, tabs="")
+        row.tabs = ",".join(body.order)
+        session.add(row)
+    try:
+        session.commit()
+    except (IntegrityError, StaleDataError):
+        # Two requests at once: the other one created or deleted the row
+        session.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="El orden cambió en otra pestaña. Vuelve a intentarlo.")
     return user_response(session, current_user)
