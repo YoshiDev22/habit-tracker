@@ -2900,6 +2900,131 @@ body.board-wide .board-column {
     flex: 1 0 240px;
 }
 
+/* The arrange mode (board-arrange.js): the columns move and stretch, the cards rest */
+.board-config-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--text-on-accent);
+}
+
+.board-arrange-bar:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 0 8px 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.board-arrange-bar p {
+    flex: 1 1 200px;
+    margin: 0;
+}
+
+.board-arrange-bar .link-btn {
+    font-size: 0.85rem;
+}
+
+.board-arrange-bar .link-btn[hidden],
+.board-arrange-narrow {
+    display: none;
+}
+
+.board-arrange-bar .submit-btn {
+    margin: 0;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+}
+
+.arranging .board-column {
+    position: relative;
+}
+
+.arranging .board-column.dragging {
+    opacity: 0.5;
+}
+
+.arranging .board-column-header {
+    gap: 6px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.arranging .board-column-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.arranging .board-cards {
+    opacity: 0.55;
+    overflow: hidden;
+}
+
+.arranging .board-more,
+.arranging .board-add {
+    display: none;
+}
+
+/* The grab area is wider than the line it shows, and stays inside the gap */
+.column-edge {
+    position: absolute;
+    top: 0;
+    right: -12px;
+    bottom: 0;
+    z-index: 1;
+    width: 16px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+/* The last one has no gap on its right: it must not make the board scroll */
+.board-column:last-child .column-edge {
+    right: -8px;
+}
+
+.column-edge::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 6px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+}
+
+.column-edge:hover::after,
+.column-edge:focus-visible::after,
+.column-resizing .column-edge::after {
+    background: var(--accent);
+}
+
+.column-edge:focus-visible {
+    outline: none;
+}
+
+.column-resizing {
+    cursor: col-resize;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* As a flex item it takes no room: its width and its gap go into the margins */
+.column-drop-indicator {
+    flex: 0 0 4px;
+    align-self: stretch;
+    margin: 0 -8px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
 /* Pantalla angosta: una columna a la vez, elegida con pestañas que saltan de
    línea en vez de desplazarse, para no pelear con el swipe entre vistas. */
 @media (max-width: 699px) {
@@ -2925,6 +3050,22 @@ body.board-wide .board-column {
 
     .board-column-header {
         display: none;
+    }
+
+    .arranging .board-column-header {
+        display: flex;
+        cursor: default;
+        touch-action: auto;
+    }
+
+    .column-edge,
+    .board-arrange-wide,
+    .board-arrange-bar #boardArrangeReset {
+        display: none;
+    }
+
+    .board-arrange-narrow {
+        display: block;
     }
 }
 

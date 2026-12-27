@@ -320,6 +320,7 @@ habit-tracker/
 ├── habits.js              # Hábitos: calendario, racha, configuración, vacaciones
 ├── projects.js            # Tabs con swipe, vista Lista de proyectos
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar"
+├── board-arrange.js       # Tablero: mover columnas y cambiar su ancho
 ├── pomodoro.js            # Timer y envío de sesiones
 ├── reports.js             # Vista Reportes
 ├── project-overview.js    # Ficha de proyecto (tiempo, costeo y estimados)

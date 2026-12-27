@@ -249,6 +249,7 @@ columnas: **Por hacer**, **Haciendo** y **Hecho**. Puedes tener varios, por ejem
 - **El nombre del tablero**: cambia de tablero. **＋ Nuevo tablero…** abre Organizar para
   crear otro.
 - **⚙**: abre [Organizar](#organizar).
+- **⇄**: mueve y ajusta las columnas (ver más abajo).
 - **Hoy** y **🔊**: el tiempo de hoy y el sonido del aviso (ver
   [Pomodoro y cronómetro](#pomodoro-y-cronómetro)).
 - **Tablero / Lista**.
@@ -283,6 +284,14 @@ proyecto, nace en ese proyecto. Después le cambias el proyecto desde su detalle
   la vez; arriba tienes una pestaña por columna con cuántas tarjetas tiene.
 - **En una tablet o con el teléfono acostado**: las columnas que no caben se desplazan de
   lado. Cuando llegas a la última, el mismo gesto cambia de pestaña.
+
+**Mover y ajustar columnas**: el **⇄** de la barra enciende este modo, y mientras dura las
+tarjetas descansan, para no mover ni abrir ninguna por accidente. Arrastra una columna por su
+nombre, o usa sus flechas; estira su borde derecho para cambiar el ancho (doble clic en el borde
+la devuelve al de siempre, y **Anchos de siempre**, a todas). **Listo** o Escape lo apagan. El
+orden es del tablero y se ve en todos tus dispositivos; el ancho se guarda solo en el que lo
+cambiaste, y se olvida al cerrar sesión. En el teléfono, donde se ve una columna a la vez, solo
+salen las flechas.
 
 **Columnas que marcan algo**: en Organizar verás que una columna dice **📥 Entrada** y otras
 **✓ Terminada**. A la Entrada llegan las tareas nuevas que creas desde la Lista, y vuelve
