@@ -161,3 +161,48 @@ function finRenderDebts(body) {
 function finMonthYear(iso) {
     return `${FIN_MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 }
+
+// ---------- Datos › Exportar: the debts, to CSV ----------
+
+const FIN_DEBT_HEADER = ['Deuda', 'Tipo', 'Renglón', 'Fecha', 'Monto', 'Capital', 'Intereses', 'Seguros y comisiones',
+    'Queda', 'A meses', 'Moneda', 'Desde cuenta', 'Concepto'];
+
+// Each debt: one "Saldo" row with what is left today, then its payments (and, for a loan,
+// the charges that raised it), oldest first. Only the "Saldo" row fills "Queda", so adding
+// up that column never counts a debt twice. A card's purchases stay in the transactions CSV.
+function finDebtExportLines(debts, transactions, today) {
+    const money = cents => (cents / 100).toFixed(2);
+    const byDate = [...transactions]
+        .sort((a, b) => (a.tx_date < b.tx_date ? -1 : a.tx_date > b.tx_date ? 1 : a.id - b.id));
+    const lines = [FIN_DEBT_HEADER.join(',')];
+    const sorted = [...debts].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'credit' ? -1 : 1));
+    sorted.forEach(account => {
+        const loan = account.kind === 'loan';
+        const type = loan ? FIN_DEBT_TYPE_LABELS[account.debt_type] || 'Préstamo' : 'Tarjeta de crédito';
+        const add = (row, date, { amount = '', principal = '', interest = '', charges = '', left = '', msi = '',
+            from = '', concept = '' }) => lines.push(finCsvLine([[account.name, true], [type, false], [row, false],
+            [date, false], [amount, false], [principal, false], [interest, false], [charges, false], [left, false],
+            [msi, false], [account.currency, false], [from, true], [concept, true]]));
+        const pending = loan ? 0 : finDebtMsi(account).pending;
+        const notes = [account.balance_cents > 0 ? `A favor: ${money(account.balance_cents)}` : '',
+            account.is_active ? '' : 'Archivada'].filter(Boolean).join(' · ');
+        add('Saldo', today, { left: money(Math.max(0, -account.balance_cents)), msi: pending ? money(pending) : '',
+            concept: notes });
+        byDate.forEach(tx => {
+            if (tx.kind === 'transfer' && tx.to_account_id === account.id) {
+                const from = (finAccount(tx.account_id) || {}).name || '';
+                const interest = tx.interest_cents || 0;
+                const charges = tx.charges_cents || 0;
+                add(tx.principal_only ? 'Abono a capital' : 'Pago', tx.tx_date, {
+                    amount: money(tx.amount_cents), from, concept: tx.concept,
+                    // The app only knows the split of a loan payment; a card's stays blank
+                    ...(loan ? { principal: money(tx.amount_cents - interest - charges), interest: money(interest),
+                        charges: money(charges) } : {}),
+                });
+            } else if (loan && tx.kind === 'expense' && tx.account_id === account.id) {
+                add('Cargo', tx.tx_date, { amount: money(tx.amount_cents), concept: tx.concept });
+            }
+        });
+    });
+    return lines;
+}
