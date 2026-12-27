@@ -15,7 +15,7 @@ Levantado el 2026-09-08 sobre v1.3.0. Revisado el 2026-09-22 sobre v1.10.0 (tabl
 sobre v1.19.0 (Fases 1 a 4 de la 24 terminadas; 25 cerrada; 27, 28 y 29 nuevas) y el
 2026-10-13 sobre v1.27.0 (orden 1.28–1.30; 40 en la tabla; 38 cerrada el 2026-10-14 y 39 el 2026-10-15, en la 1.28).
 Revisado el 2026-12-27 sobre v1.34.1 y Finanzas 0.9.0, entrada por entrada contra el código: cerradas la 30, la 32,
-la 40 y la 50; al día la 24, 26, 27, 28, 29, 31, 33, 37, 43, 44 y 52; nueva la 53. Las versiones de las entradas sin
+la 40 y la 50; al día la 24, 26, 27, 28, 29, 31, 33, 37, 43, 44 y 52; nuevas la 53, la 54 y la 55. Las versiones de las entradas sin
 empezar quedan por decidir.
 
 | # | Prioridad | Entrada | Estado |
@@ -38,6 +38,8 @@ empezar quedan por decidir.
 | 49 | P3 | Comparar el modelo de IA de los reportes (GPT-OSS contra Haiku) | para después: se queda GPT-OSS |
 | 52 | P2 | Finanzas: Deudas, lo que falta | en parte (Finanzas 0.9.0) |
 | 53 | P3 | Logros: módulo hecho en una rama, sin unir | por decidir: retomar, dejar en espera o descartar |
+| 54 | P1 | Hábitos que se marcan solos con el tiempo registrado | pedido, sin empezar; plan y opciones listos |
+| 55 | P2 | Servidor MCP con una clave por asistente | pedido, sin empezar; plan y riesgos listos |
 
 ---
 
@@ -199,6 +201,12 @@ Plan cuando se retome:
 motiva con constancia (días marcados, racha). Los objetivos van en un lugar aparte: se
 crean y editan desde el menú de configuración. El avance se expresa en días
 siempre que se pueda ("12 de 30 días", "8 días sin fumar") y no solo como porcentaje.
+
+**Con la 54 (hábitos por tiempo).** La 54 va antes y deja hecha la suma de tiempo por día de un
+proyecto, grupo o etiqueta: el "llevas 3 h de 5 h" de una meta la reutiliza. El mínimo diario en
+minutos vive en la regla de la 54, no en la meta: si un hábito tiene regla, la meta enseña ese
+mínimo y no pide otro. El avance del día ("Tesis 40 de 60 min") y el de la meta comparten la
+misma línea junto al hábito.
 
 **Pendiente para el plan detallado:** dónde se ve el avance a diario (propuesta: una
 línea corta junto a cada hábito del Calendario, además de la sección de metas) y el
@@ -494,6 +502,10 @@ historial. Migración: `boards.place_id`,
 nueva de lugares. Reportes: tiempo por lugar y cruce lugar × hora (fuera del horario
 habitual en casa, por ejemplo).
 
+**Sin ciclos con la 54.** La 54 va del tiempo al hábito (el tiempo marca el hábito) y la duración
+por defecto va al revés (el hábito registra tiempo). Un hábito usa solo uno de los dos sentidos, y
+el tiempo que registre un hábito nunca cuenta para una regla de la 54.
+
 **Los hábitos, después de la épica 17**: duración y lugar por defecto de un hábito, y si
 marcar uno registra tiempo solo o se pregunta, se deciden con los objetivos. No cambia lo de
 las tareas.
@@ -649,3 +661,129 @@ días de un hábito, y un botón SOS. Su propia revisión está en el `REVIEW.md
 
 **Por decidir.** Retomarla sobre `main` (con o sin evidencias, que son lo que pide Pillow), dejarla
 en espera hasta terminar la 17, o descartarla.
+
+---
+
+## 54 · P1 · Hábitos que se marcan solos con el tiempo registrado
+
+**Pedido el 2026-12-27**, antes de la 29. Una regla une un hábito con sus fuentes de tiempo
+(proyecto, grupo o etiqueta) y un mínimo de minutos al día: al llegar, el hábito se marca solo.
+Para empezar: Tesis, 60 min; Proyectos, 30 min. Los mínimos van a ir subiendo.
+
+**Reglas pedidas.**
+
+- El mínimo es por hábito y se edita en la app. Cambiarlo vale de hoy en adelante: los días ya
+  marcados no se tocan.
+- Un grupo suma el tiempo de sus proyectos. Con varias fuentes, los minutos se suman sin contar
+  dos veces la misma sesión.
+- Solo cuenta el tiempo confirmado, por la fecha local (`session_date`).
+- Junto al hábito se ve el avance del día ("Tesis 40 de 60 min") y si se marcó solo o a mano.
+- Desmarcarlo a mano gana: no se vuelve a marcar ese día.
+
+**Lo que ya hay en el código.** `session_date` ya es la fecha local; `needs_review` distingue lo
+que falta confirmar; `get_tags_summary()` ya sabe contar una sesión una sola vez con varias
+etiquetas; un grupo son los proyectos con ese `parent_id`, más él mismo. La racha, los reportes y el
+CSV leen `habit_entries.habits_data`: si la marca se guarda ahí, todos funcionan sin cambios.
+
+**Plan.** Tres tablas nuevas, sin migración:
+
+| Tabla | Guarda |
+|---|---|
+| `habit_time_sources` | las fuentes de un hábito: `project_id` (proyecto o grupo) o `tag_id` |
+| `habit_time_minimums` | el mínimo y desde qué fecha vale: así un día viejo se juzga con el mínimo de entonces |
+| `habit_auto_marks` | por hábito y día: marcado solo, o desmarcado a mano. Sin fila, la marca es a mano |
+
+- Una función suma los minutos de un hábito en un día (sesiones `focus` confirmadas, sin repetir) y
+  decide la marca. Corre al crear, corregir, confirmar o borrar una sesión, para los días que tocó.
+- Mover una tarea de proyecto, cambiarle etiquetas o borrarla también cambia sus sesiones de
+  antes. Eso solo recalcula hoy: ordenar el tablero no debe mover rachas viejas.
+- El cronómetro en marcha cuenta al detenerse, que es cuando la sesión se guarda. Una sesión que
+  cruza la medianoche cuenta en el día en que empezó, como en Reportes.
+- `POST /api/habits` y `PATCH /api/habits/day/{fecha}` anotan lo que se hace a mano. Borrar un hábito,
+  un proyecto o una etiqueta limpia sus reglas; un hábito oculto o el módulo apagado las pausan.
+- La regla se edita en *Configuración › Hábitos*, en cada hábito.
+- Una sesión puede servir a dos hábitos distintos (si Tesis está dentro del grupo de Proyectos):
+  cada hábito se juzga aparte.
+
+**Por decidir.**
+
+1. *Si el tiempo se corrige o se borra y ya no llega al mínimo:* a) se desmarca, solo si se había
+   marcado solo, y la app lo avisa (**recomendada**: la marca dice la verdad y nunca toca lo
+   marcado a mano; puede cortar una racha, y por eso avisa); b) igual, pero solo hoy y ayer; c) no
+   se desmarca nunca.
+2. *Al crear una regla, los días pasados:* a) se puede elegir aplicarla a los últimos 30 días, con una
+   vista previa de los que se marcarían (**recomendada**: aprovecha el tiempo ya registrado sin
+   reescribir todo el historial; los reportes guardados no cambian); b) no se tocan; c) a todo el
+   historial.
+
+**Aceptación.** Con Tesis en 60 min, dos sesiones de 30 marcan el hábito y dicen que fue solo; una
+por confirmar no cuenta hasta confirmarla; subir el mínimo a 120 deja igual los días de antes; desmarcarlo y
+registrar más tiempo ese día no lo vuelve a marcar; una sesión con proyecto y etiqueta de la misma
+regla cuenta una vez.
+
+---
+
+## 55 · P2 · Servidor MCP con una clave por asistente
+
+**Pedido el 2026-12-27**, después de la 54. Que un asistente de IA consulte la app con su propia
+clave. Parte del "servidor MCP de solo lectura" de los pendientes de
+[docs/specs/reportes-ia.md](docs/specs/reportes-ia.md). **Es una puerta de autenticación nueva**:
+primero se leen los riesgos de abajo, luego se programa.
+
+**Fase 1, lectura.** Tareas, tiempo, hábitos y métricas (`backend/metrics.py`). **Fase 2,
+escritura.** Crear tareas y proponer registros de tiempo, siempre por confirmar. Sin borrar ni
+cambiar nada. **Fuera:** Finanzas, Costos, el correo y el nombre de la cuenta.
+
+**Por qué no sirve el token de la sesión.** El JWT de hoy abre toda la API, Finanzas incluida, dura 7 días y lleva
+el correo dentro (`backend/auth.py`). La clave es aparte: `/mcp` no acepta el JWT y la API no
+acepta la clave.
+
+**Plan de la fase 1.**
+
+- Tabla nueva `api_keys`, sin migración: nombre del asistente, hash (SHA-256 de un valor aleatorio de
+  32 bytes), principio visible para reconocerla, permisos, vencimiento, último uso y fecha en que se revocó. La clave
+  completa se enseña una sola vez.
+- Permisos por separado (tareas, tiempo, hábitos, métricas), solo los que se elijan; vence a los 90
+  días si no se cambia; hasta 5 claves por cuenta. Se revoca con un toque en *Configuración*.
+- Cambiar la contraseña cerrando las otras sesiones también revoca las claves. Una cuenta
+  desactivada o por borrarse deja de responder.
+- Límite de peticiones por clave y de intentos fallidos por IP con `backend/ratelimit.py`; los
+  rechazos van a los eventos de seguridad.
+- `POST /mcp` con funciones a medida que devuelven solo lo necesario. Se escribe a mano (JSON-RPC)
+  porque la librería oficial sería una dependencia nueva. Valida `Origin` y nunca acepta la clave en
+  la dirección, solo en la cabecera.
+- Un módulo con acceso, como Maker: apagado hasta que se dé y se encienda.
+- `GET /api/auth/me/export` vuelca toda tabla con `user_id`: el hash de la clave tiene que quedar fuera.
+
+**Riesgos.**
+
+- **Clave filtrada:** quien la tenga lee lo que esa clave permite hasta que se revoque o venza. Lo
+  acotan los permisos, el vencimiento, el último uso visible y el límite de peticiones.
+- **Instrucciones escondidas:** un texto pegado en una tarea o una nota puede intentar dirigir al asistente,
+  y si ese asistente también tiene correo o navegador, sacar datos por ahí. No se elimina del todo: se
+  marca el texto como dato y se devuelve lo mínimo.
+- **Los datos salen de la app:** lo que lee el asistente llega a su proveedor. Cambia el aviso de
+  privacidad, con su 📢.
+- **Escritura (fase 2):** un asistente puede inventar tareas o tiempo. Por eso nada se borra, todo
+  dice quién lo creó y el tiempo espera un sí.
+
+**Qué asistentes pueden usar una clave** (documentación oficial, en copias de octubre
+de 2026: confirmar al empezar).
+[Claude Code](https://code.claude.com/docs/en/mcp-quickstart) la acepta en una cabecera. En claude.ai, los
+[conectores personalizados](https://claude.com/docs/connectors/building/authentication) piden OAuth;
+la clave en cabecera está en beta y solo para algunas organizaciones.
+
+**Por decidir.**
+
+1. *Cómo se conecta:* a) clave por asistente y, si después hace falta claude.ai, se suma OAuth
+   (**recomendada**: es lo pedido, mucho más chico y se prueba en Claude Code); b) OAuth desde el principio:
+   sirve en claude.ai y el celular, pero la app tendría que volverse servidor de autorización (grande).
+2. *Dónde esperan los registros propuestos (fase 2):* a) en una tabla aparte, y solo al
+   aceptarlos son tiempo (**recomendada**); b) como sesiones con `needs_review`: menos código, pero
+   hoy esas sesiones **ya cuentan** en los totales y Reportes antes de confirmarse.
+
+**Aceptación de la fase 1.** Una clave con permiso de tareas no lee hábitos; una revocada o vencida recibe
+401; ninguna respuesta trae datos de Finanzas, de Costos ni de otra cuenta; la clave no aparece
+en la base, en la descarga de datos ni en los registros.
+
+**Fuera de alcance (54 y 55).** Calendario propio y sincronización con Google Calendar.
