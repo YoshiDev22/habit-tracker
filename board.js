@@ -549,7 +549,7 @@ function renderBoard() {
     const taskWord = visible.length === 1 ? 'tarea' : 'tareas';
     boardSummary.textContent = `${visible.length} ${taskWord} · ${formatDuration(totalSeconds)}${filtered ? ' (con filtro)' : ''}`;
 
-    shownColumns.forEach(column => {
+    shownColumns.forEach((column, position) => {
         const tasks = byColumn.get(column.id);
 
         const tab = document.createElement('button');
@@ -563,6 +563,7 @@ function renderBoard() {
 
         const section = buildColumn(column, tasks, board.columns);
         boardColumns.appendChild(section);
+        arrangeColumn(section, column, position, shownColumns.length);   // board-arrange.js
         const list = section.querySelector('.board-cards');
         const pending = boardState.scrollToEnd;
         if (pending && pending.columnId === column.id && tasks.length >= pending.count) {
@@ -610,6 +611,8 @@ function setProjectsView(view) {
     boardView.classList.toggle('hidden', boardState.view !== 'board');
     boardSelect.classList.toggle('hidden', boardState.view !== 'board');
     listView.classList.toggle('hidden', boardState.view !== 'list');
+    boardArrangeBtn.classList.toggle('hidden', boardState.view !== 'board');
+    if (boardState.view !== 'board') setArrangeMode(false);   // board-arrange.js
     viewToggleBtns.forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.dataset.projectsView === boardState.view));
     });
@@ -2548,6 +2551,7 @@ function resetBoard() {
     try {
         localStorage.removeItem(SELECTED_BOARD_KEY);
         localStorage.removeItem(HIDDEN_COLUMNS_KEY);
+        localStorage.removeItem(COLUMN_WIDTHS_KEY);   // board-arrange.js
     } catch (error) {
         // Almacenamiento bloqueado: no había nada que borrar.
     }

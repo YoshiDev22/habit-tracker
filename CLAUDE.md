@@ -131,6 +131,7 @@ habit-tracker/
 ├── habits.js              # Hábitos: calendario, racha, configuración, vacaciones
 ├── projects.js            # Tabs con swipe, vista Lista (proyectos y tareas), menú y borrado de proyecto
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar" (tableros, columnas, etiquetas)
+├── board-arrange.js       # Tablero: modo ordenar (⇄), mover columnas y cambiar su ancho
 ├── pomodoro.js            # Timer, persistencia local y envío de sesiones
 ├── reports.js             # Vista Reportes: rango, gráficas SVG y desgloses (solo lee)
 ├── project-overview.js    # Ficha de proyecto: tiempo por tarea, etiqueta y mes (solo lee)
@@ -821,6 +822,7 @@ orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `fin
 <script src="habits.js"></script>   <!-- sus hooks de datos van antes que los demás -->
 <script src="projects.js"></script> <!-- define projectsState y projectsChangedHooks -->
 <script src="board.js"></script>    <!-- usa los dos; su loadBoard corre antes que los selects del pomodoro -->
+<script src="board-arrange.js"></script> <!-- el modo ordenar: board.js llama a su arrangeColumn() -->
 <script src="pomodoro.js"></script>
 <script src="reports.js"></script>  <!-- solo lee: usa helpers de script.js, habits.js y projects.js -->
 <script src="project-overview.js"></script> <!-- la ficha: usa barList y summaryStat de reports.js -->
@@ -1096,6 +1098,14 @@ Dentro de Proyectos, `board.js` alterna **Tablero** y **Lista**. El tablero:
   como "(oculta)"), y "× Mostrar todas" solo toca las columnas. Las ocultas se recuerdan en el
   dispositivo, por tablero (`board_hidden_columns`); "▾ Filtros" pliega las filas y, plegado,
   dice cuántos filtros hay activos (`board_filters_folded`).
+- **Modo ordenar (1.37, `board-arrange.js`):** el ⇄ lo enciende (`arrangeState.on`,
+  `#boardView.arranging`) y `renderBoard()` llama a `arrangeColumn()` por cada columna. Dentro,
+  las tarjetas van `inert`; las columnas se arrastran por su encabezado con eventos de puntero
+  (también en tablet) o con flechas, y se estiran por `.column-edge`. El orden se calcula sobre
+  todas las columnas (las ocultas conservan su sitio) y los guardados van en fila
+  (`arrangeState.saving`). El ancho es **de este dispositivo** (`board_column_widths`), no de la
+  base: una columna con ancho propio deja de crecer, y estirar una fija también las anteriores,
+  para que su borde siga al puntero. Fuera del modo, solo se aplican los anchos.
 - **Pantalla angosta (< 700 px):** una columna a la vez con pestañas que saltan de línea.
   **Nada del tablero puede desplazarse en horizontal**: pelearía con el swipe entre vistas.
   En táctil se mueve con el `<select>` nativo "Mover a…" de cada tarjeta.
@@ -1122,6 +1132,7 @@ del dispositivo), `board_selected` (último tablero abierto; se borra al cerrar 
 (comentarios plegados en el detalle de tarjeta, de este dispositivo) y
 `costs_project` (proyecto elegido en la hoja de Costos; se borra al cerrar sesión),
 `board_hidden_columns` (columnas ocultas del tablero, por tablero; se borra al cerrar sesión),
+`board_column_widths` (ancho de cada columna, `{columnId: px}`; se borra al cerrar sesión),
 `board_filters_folded` (filtros del tablero plegados, del dispositivo),
 `costs_chart_project` (proyecto de la gráfica Costos; se borra al cerrar sesión),
 `novedades_seen` (la última versión cuyas Novedades se vieron en este dispositivo; sobrevive

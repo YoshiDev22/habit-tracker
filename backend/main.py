@@ -144,6 +144,12 @@ def board_js():
     return frontend_file("board.js")
 
 
+@app.get("/board-arrange.js")
+def board_arrange_js():
+    """Serve board-arrange.js"""
+    return frontend_file("board-arrange.js")
+
+
 @app.get("/pomodoro.js")
 def pomodoro_js():
     """Serve pomodoro.js"""

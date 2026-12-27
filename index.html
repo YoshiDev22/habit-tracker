@@ -225,6 +225,7 @@
                     <div class="board-toolbar">
                         <select id="boardSelect" class="board-select" aria-label="Tablero"></select>
                         <button type="button" id="boardConfigBtn" class="board-config-btn" aria-label="Organizar tableros, columnas y etiquetas" title="Organizar">⚙</button>
+                        <button type="button" id="boardArrangeBtn" class="board-config-btn" aria-label="Mover y ajustar columnas" title="Mover y ajustar columnas" aria-pressed="false">⇄</button>
                         <!-- Lo que quedó de la tarjeta del reloj: el tiempo se inicia
                              desde cada tarjeta y corre en la barra flotante (pomodoro.js). -->
                         <div class="timer-meta">
@@ -240,6 +241,14 @@
                     <section id="boardView" class="board-view" aria-label="Tablero">
                         <div id="boardFilters" class="board-filters"></div>
                         <p id="boardSummary" class="board-summary" aria-live="polite"></p>
+                        <!-- The arrange mode (board-arrange.js): drag or stretch the columns -->
+                        <div id="boardArrangeBar" class="board-arrange-bar hidden">
+                            <p class="board-arrange-wide">Arrastra una columna por su nombre, o estira su borde derecho.</p>
+                            <p class="board-arrange-narrow">Mueve la columna con las flechas.</p>
+                            <button type="button" id="boardArrangeReset" class="link-btn" hidden>Anchos de siempre</button>
+                            <button type="button" id="boardArrangeDone" class="submit-btn">Listo</button>
+                        </div>
+                        <div id="boardArrangeError" class="form-error hidden" role="alert"></div>
                         <!-- Solo en pantallas angostas: una columna a la vez, para
                              que el tablero no pelee con el swipe entre vistas. -->
                         <div id="boardColumnTabs" class="board-column-tabs" role="tablist" aria-label="Columnas"></div>
@@ -1497,6 +1506,7 @@
     <script src="habits.js"></script>
     <script src="projects.js"></script>
     <script src="board.js"></script>
+    <script src="board-arrange.js"></script>
     <script src="pomodoro.js"></script>
     <script src="reports.js"></script>
     <script src="project-overview.js"></script>
