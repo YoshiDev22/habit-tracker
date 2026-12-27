@@ -14,28 +14,30 @@ Levantado el 2026-09-08 sobre v1.3.0. Revisado el 2026-09-22 sobre v1.10.0 (tabl
 2026-09-30 sobre v1.16.1 (entradas 5, 6 y 22 cerradas; 24, 25 y 26 nuevas) y el 2026-10-02
 sobre v1.19.0 (Fases 1 a 4 de la 24 terminadas; 25 cerrada; 27, 28 y 29 nuevas) y el
 2026-10-13 sobre v1.27.0 (orden 1.28–1.30; 40 en la tabla; 38 cerrada el 2026-10-14 y 39 el 2026-10-15, en la 1.28).
+Revisado el 2026-12-27 sobre v1.34.1 y Finanzas 0.9.0, entrada por entrada contra el código: cerradas la 30, la 32,
+la 40 y la 50; al día la 24, 26, 27, 28, 29, 31, 33, 37, 43, 44 y 52; nueva la 53. Las versiones de las entradas sin
+empezar quedan por decidir.
 
 | # | Prioridad | Entrada | Estado |
 |---|---|---|---|
 | 14 | P4 | Pestañas añadidas por el usuario, a partir de plantillas | épica |
-| 17 | P2 | Metas con hábitos y avance medible | épica, para la 1.29 |
+| 17 | P2 | Metas con hábitos y avance medible | épica, sin empezar; sigue el plan de la fase 1 |
 | 21 | P4 | Tableros compartidos entre usuarios | épica |
 | 23 | P4 | Escudo especial que se gana con hitos de racha | épica |
-| 24 | P2 | Módulos por usuario y costeo de proyectos (freelance / maker) | épica |
-| 26 | P2 | Correo de confirmación al registrarse y recuperación de cuenta | parte sin correo hecha |
-| 27 | P3 | Reordenar las pestañas de secciones | pedido, para la 1.30 |
-| 28 | P3 | Modo ordenar en el Tablero: reordenar y cambiar el ancho de las columnas | pedido, para la 1.30 |
-| 29 | P3 | Periodo de la gráfica "Costos" en la pestaña Costos (mes, año o todo) | API hecha; selector para la 1.30 |
-| 30 | P2 | Reportes automáticos (semanal y mensual) con IA opcional | épica |
-| 31 | P3 | Límite diario de la IA ajustable por cuenta | en parte: IA extra por día desde el panel (1.27) |
-| 32 | P2 | Panel de administración y "Reportar un problema" | en producción (1.27); paso 7 (gráficas) hecho para la 1.28 |
-| 33 | P3 | Lugar donde se trabajó, y la duración de ciertos hábitos | tareas y tiempo: versión por decidir (no la 1.25); hábitos: tras la 17 |
+| 24 | P2 | Módulos por usuario y costeo de proyectos (freelance / maker) | épica: fases 0 a 4 hechas; faltan la 5 (cotizador) y la 6 (hoja de Google) |
+| 26 | P2 | Correo de confirmación al registrarse y recuperación de cuenta | parte sin correo hecha; falta todo lo que manda correo |
+| 27 | P3 | Reordenar las pestañas de secciones | pedido, sin empezar |
+| 28 | P3 | Modo ordenar en el Tablero: reordenar y cambiar el ancho de las columnas | pedido, sin empezar |
+| 29 | P3 | Periodo de la gráfica "Costos" en la pestaña Costos (mes, año o todo) | API hecha (1.23); falta el selector |
+| 31 | P3 | Límite diario de la IA ajustable por cuenta | en parte: IA extra por un día desde el panel (1.27); falta el tope fijo |
+| 33 | P3 | Lugar donde se trabajó, y la duración de ciertos hábitos | sin empezar; tareas y tiempo: versión por decidir; hábitos: tras la 17 |
 | 36 | P3 | Página de inicio pública: qué es la app, video de uso, entrar y registrarse | idea |
-| 37 | P2 | Finanzas personales: gastos del correo, Telegram y a mano, con avisos de ritmo | épica, después de la 1.27; fase 1 hecha en `feat/finanzas` |
-| 40 | P3 | Recurrente con fecha de fin que no se ve terminado | por observar |
-| 43 | P3 | Menús de la app más sencillos: un panel lateral como el de Finanzas | pedido |
+| 37 | P2 | Finanzas personales: gastos del correo, Telegram y a mano, con avisos de ritmo | épica: registro a mano publicado (Finanzas 0.9.0); faltan avisos, correo, Telegram y reporte |
+| 43 | P3 | Menús de la app más sencillos: un panel lateral como el de Finanzas | pedido, sin empezar en la app |
+| 44 | P3 | Un número de versión propio para el panel de administración | pedido, sin empezar |
 | 49 | P3 | Comparar el modelo de IA de los reportes (GPT-OSS contra Haiku) | para después: se queda GPT-OSS |
-| 50 | P2 | Grupos de proyectos | plan listo, para la 1.34.0 |
+| 52 | P2 | Finanzas: Deudas, lo que falta | en parte (Finanzas 0.9.0) |
+| 53 | P3 | Logros: módulo hecho en una rama, sin unir | por decidir: retomar, dejar en espera o descartar |
 
 ---
 
@@ -283,9 +285,10 @@ mensual de costos ✅ (1.23.0), gastos repartidos entre proyectos y recurrentes 
 migración. La única columna en una tabla existente es `tasks.estimate_minutes` (Fase 4):
 **va en `scripts/migrate.py`**, y se avisa el impacto antes de escribirla.
 
-**Orden.** Sigue la Fase 5 (cotizador). Las Fases 3 y 4 salen juntas en la 1.19.0: la 4
-agrega `tasks.estimate_minutes`, así que su deploy corre `scripts/migrate.py` antes de
-reiniciar.
+**Lo que falta (2026-12-27).** La Fase 5 (cotizador): en el código solo existe el desvío entre
+lo estimado y lo real por etiqueta (`GET /api/costs/estimates`), sin rangos P50/P80. Y la Fase 6
+(hoja de Google como CSV): guardar la dirección en `project_finance` sería una columna en una
+tabla existente → **migración**.
 
 **Aceptación de la Fase 4 (hecha, 2026-10-02).** Una tarea puede llevar un estimado en
 minutos; su tarjeta muestra "2 h de 3 h", y la ficha y Costos dicen, por etiqueta, cuánto
@@ -299,7 +302,7 @@ todos y desvío solo con Maker, tope de 100 h, qué tareas cuentan, mínimo de 3
 
 **Parte sin correo, hecha (2026-10-05):** cambiar la contraseña estando dentro y borrar la
 cuenta, ya o a 30 días, con la opción de cerrar las otras sesiones (`users.token_version`,
-que resolvió el punto 3 de abajo) — ver CLAUDE.md, *Cuenta*. **Falta lo que necesita correo**:
+que una recuperación también tiene que subir) — ver CLAUDE.md, *Cuenta*. **Falta lo que necesita correo**:
 recuperar la contraseña, verificar el correo y un registro que no revele qué correos tienen
 cuenta. Para eso sigue pendiente decidir el punto 1 (cómo se envían).
 
@@ -309,8 +312,6 @@ cuenta. Para eso sigue pendiente decidir el punto 1 (cómo se envían).
 
 - **Nadie puede recuperar su cuenta.** No hay "olvidé mi contraseña": si alguien la
   olvida, la única salida es cambiar `users.hashed_password` a mano en la base del VPS.
-- **Tampoco se puede cambiar la contraseña** estando dentro: `PATCH /api/auth/me` solo
-  toca el perfil (alias, nombre, días de descanso, duraciones).
 - **El correo no se verifica.** Un error al escribirlo deja la cuenta sin forma de
   recuperarse, y cualquiera puede registrar el correo de otra persona y ocupárselo.
 - El registro responde "El email ya está registrado", así que deja saber qué correos
@@ -325,11 +326,7 @@ cuenta. Para eso sigue pendiente decidir el punto 1 (cómo se envían).
 2. **Cuentas sin verificar**: ¿pueden usar la app mientras tanto (con un aviso), o no
    entran hasta confirmar? ¿Y las cuentas que ya existen: se dan por verificadas o se les
    pide confirmar al entrar?
-3. **Sesiones abiertas tras un cambio de contraseña.** El JWT dura 7 días y no se puede
-   revocar: quien robó una sesión la conserva aunque se cambie la contraseña. Arreglarlo
-   pide una columna (`users.password_changed_at` o `token_version`) que
-   `get_current_user` compare con el token. **Toca la autenticación**: avisar el impacto.
-4. **Registro sin revelar cuentas**: con verificación, el registro puede responder siempre
+3. **Registro sin revelar cuentas**: con verificación, el registro puede responder siempre
    igual ("te enviamos un correo") y, si el correo ya tenía cuenta, avisarle al dueño en
    vez de decirlo en pantalla.
 
@@ -341,8 +338,10 @@ cuenta. Para eso sigue pendiente decidir el punto 1 (cómo se envían).
   (verificar: 48 h; recuperar: 1 h).
 - `users.email_verified_at` como columna nueva → **va en `scripts/migrate.py`**.
 - Endpoints: `POST /api/auth/verify-email`, `POST /api/auth/forgot-password` (responde
-  siempre lo mismo, exista o no la cuenta), `POST /api/auth/reset-password` (token +
-  contraseña nueva; invalida los demás tokens) y un cambio de contraseña con la actual.
+  siempre lo mismo, exista o no la cuenta) y `POST /api/auth/reset-password` (token +
+  contraseña nueva; invalida los demás tokens y cierra las sesiones abiertas).
+- El aviso de privacidad nombra al servicio que manda los correos: es un cambio del aviso, con
+  su 📢.
 - Límite de intentos con `backend/ratelimit.py`: por IP y por correo, para que no sirva
   para mandar correos en masa a un tercero.
 - El enlace abre la app con el token en la URL (`/?reset=...`). La app lo quita de la
@@ -368,7 +367,12 @@ posición sale de las que se ven. Falta: guardar el orden en la cuenta (una colu
 nueva: avisar el impacto antes), reordenar `VIEWS` **y** las secciones del track al
 aplicarlo (el track se desplaza por el orden del DOM, ver CLAUDE.md), y la UI para
 arrastrar (con flechas en táctil, como Organizar). Ojo con `LEGACY_VIEW_IDS` y con las
-pruebas que comparan `currentViewIndex` con números fijos.
+pruebas que comparan `currentViewIndex` con números fijos (5 archivos de `tests/ui`).
+
+**Por decidir (2026-12-27).** La pestaña **Finanzas** llegó después de este pedido y no es una
+vista: es un enlace a su página (`#tabFinance`, fuera de `VIEWS`), entre Costos y Reportes. Hay
+que decidir si también se mueve. Y dónde se guarda el orden: una columna (**migración**) o una
+tabla nueva (sin ella).
 
 **Aceptación.** El orden elegido se ve igual en todos los dispositivos de la cuenta, y el
 swipe y el teclado lo siguen.
@@ -385,7 +389,8 @@ el ancho (resize). Solo en ese modo, para no mover ni estirar nada por accidente
 lleva al tablero mismo. El ancho es nuevo: `board_columns.width` sería una columna en una
 tabla existente → **va en `scripts/migrate.py`** (o guardarlo por dispositivo en
 localStorage, más barato; decidir). En pantalla angosta (< 700 px) se ve una columna a la
-vez: ahí el ancho no aplica.
+vez: ahí el ancho no aplica. Con el tablero ancho (`body.board-wide`) las columnas crecen
+para llenar la pantalla: una con ancho propio tiene que dejar de crecer.
 
 **Aceptación.** Fuera del modo ordenar el tablero se comporta igual que hoy; dentro, las
 columnas se arrastran y se estiran, y el resultado se conserva al recargar.
@@ -394,49 +399,38 @@ columnas se arrastran y se estiran, y el resultado se conserva al recargar.
 
 ## 29 · P3 · Periodo de la gráfica "Costos" en la pestaña Costos
 
-**Decisión pendiente (2026-10-01).** La gráfica de la pestaña Costos (mano de
-obra y gasto por categoría) y el resumen suman **todo, desde siempre**. ¿Debería ser por
-mes, por año, o con un selector (Mes / Año / Todo, como el rango de Reportes)?
+**Pedido el 2026-10-01.** La gráfica de la pestaña Costos (mano de obra y gasto por categoría)
+y el resumen suman **todo, desde siempre**. Falta un selector de periodo (Mes / Año / Todo,
+como el rango de Reportes).
 
-**Lo que implica.** `GET /api/costs/summary` aceptaría `date_from`/`date_to` (fechas
-locales: `cost_date` de los gastos y `session_date` del tiempo). El margen de un proyecto
-compara con su presupuesto total, así que en un periodo parcial habría que decidir si se
-muestra o se oculta.
+**Hecho (1.23).** `GET /api/costs/summary` acepta `date_from`/`date_to` (`costs_summary()` en
+`backend/costing.py`) y el reporte mensual de costos lo usa: el mes para horas y gastos, lo
+acumulado al cierre para presupuesto disponible y margen.
 
-**Avance (1.23).** La API ya acepta `date_from`/`date_to` (`costs_summary()` en
-`backend/costing.py`) y el reporte mensual de costos la usa: el mes para horas y gastos, lo
-acumulado al cierre para presupuesto disponible y margen. Falta decidir el selector de la
-pestaña.
+**Lo que falta (2026-12-27).** `costs.js` pide el resumen sin fechas en `loadCosts()` y en
+`refreshCostsSummary()`. Al poner el selector, cuidar lo que un periodo parcial rompe:
+
+- *Disponible* y *Margen* comparan el presupuesto y el precio **totales** contra el costo del
+  periodo: se ocultan o se toman del acumulado, como en el reporte mensual.
+- `is_quote` marcaría como "Cotización" un proyecto con presupuesto y sin horas en ese periodo.
+- `GET /api/costs/estimates` (estimado contra real) no acepta periodo: sigue con todo el
+  historial y hay que decirlo en pantalla.
+- La hoja de gastos de un proyecto se edita ahí mismo: no debe esconder renglones sin avisar.
+
+**Por decidir.** Qué hacen *Disponible* y *Margen* en un periodo, y con qué periodo abre.
+
+**Aceptación.** Con "Mes", la gráfica y la tabla cuadran con el reporte de costos de ese mes; con
+"Todo", la pestaña dice lo mismo que hoy.
 
 ---
 
-## 30 · P2 · Reportes automáticos (semanal y mensual) con IA opcional
-
-**Esto es una épica.** Plan, decisiones, fases y esquema en
-[docs/specs/reportes-ia.md](docs/specs/reportes-ia.md). Decidido el 2026-10-03, a
-partir de un brief que no está en el repo (los ejemplos traen datos personales).
-
-**Idea.** Que la app genere y guarde sola los reportes que hoy arma Claude a partir del
-CSV: cifras por código, texto opcional por IA (Cloudflare Workers AI, Gemini, OpenAI o un
-modelo local, a elegir por usuario, con una sola función de llamada), PDF desde el
-navegador.
-
-**Fases.** 1 export de hábitos ✅ · 2 sesiones por confirmar (`needs_review`, con
-migración) ✅ · 3 capa de métricas con huso horario y festivos ✅ · 4 reportes guardados sin IA
-(systemd timer) ✅ · 5 IA para el texto ✅ · 6 tipo de proyecto y precio ✅ (1.22.0) y reporte de
-costos del mes ✅ (1.23.0). También en la 1.23.0: reportes de hábitos y contadores de IA
-separados. Lo que queda de la épica es la entrada 31 (límite de IA por cuenta).
-
-**Aceptación (de la Fase 4, no de la épica).** Un botón genera el reporte de la semana o
-del mes y lo guarda; también se genera solo (systemd timer: lunes, la semana anterior, y día 1); la vista lo
-muestra con las secciones de los ejemplos y se imprime a PDF desde el navegador.
-
 ## 31 · P3 · Límite diario de la IA ajustable por cuenta
 
-**Estado (2026-10-08).** Ya hay un contador por cuenta (10 textos al día para tiempo y
-hábitos, otros 10 para costos, desde la 1.23): nadie gasta el de otro. Lo que falta es que
-el **tope** sea distinto por cuenta. Se hace con el panel de administración (entrada 32,
-fase 2: "más textos de IA para una cuenta"), así que se trabaja ahí, no aparte.
+**Estado (2026-12-27).** Ya hay un contador por cuenta (10 textos al día para tiempo y
+hábitos, otros 10 para costos, desde la 1.23): nadie gasta el de otro. Y el panel de
+administración da textos extra a una cuenta **por un día** (`ai_grants`, `account_limit()` en
+`backend/report_ai.py`, desde la 1.27). Lo que falta es un **tope fijo** distinto por cuenta.
+Por decidir: si con los textos extra ya basta, esta entrada se cierra.
 
 **Idea.** Hoy el límite de textos con IA es uno para toda la instancia (`AI_DAILY_LIMIT` en
 `backend/.env`, 10 por defecto, día UTC) y cada cuenta ve "te quedan N de 10" en el
@@ -451,32 +445,6 @@ huso del usuario y no en UTC.
 
 **Aceptación.** `grant_module.py --email … --module ai --limit 20` cambia el tope de esa
 cuenta, el reporte lo dice, y sin `--limit` sigue el de `AI_DAILY_LIMIT`.
-
----
-
-## 32 · P2 · Panel de administración y "Reportar un problema"
-
-**Esto es una épica.** Pedida el 2026-10-07; va después de la 1.24 (gastos
-recurrentes y repartidos). El plan completo está en
-[`docs/specs/panel-admin.md`](docs/specs/panel-admin.md).
-
-**Idea.** Un panel para gestionar y monitorear la app sin entrar al VPS: cuentas, última
-actividad, módulos, uso de la IA y los problemas que reporten los usuarios desde un
-"Reportar un problema" en *Mi perfil*. **Gestión, no vigilancia:** nunca enseña lo que
-escribe cada persona.
-
-**Decisiones.** En este repo, pero como un segundo proceso (`backend/admin_main.py`) que
-escucha solo en `127.0.0.1` y al que se llega por un Cloudflare Tunnel con Cloudflare
-Access; la app pública no monta sus rutas. La app valida además el JWT de Access y una
-lista de correos en `.env`.
-
-**Fases.** 1: "Reportar un problema" y el panel de solo lectura. 2: acciones (módulos, más
-textos de IA, desactivar cuentas, estado de los problemas, publicar y terminar avisos
-para todas las cuentas —hoy `scripts/announce.py`, desde la 1.26—) con bitácora. 3: tunnel y Access
-(a mano, con una guía). El panel no se despliega antes de la fase 3.
-
-**Aceptación.** Las de cada fase en el spec; en todas, que el dominio público no tenga
-rutas de admin y que ninguna respuesta del panel traiga contenido de usuario.
 
 ---
 
@@ -530,8 +498,8 @@ habitual en casa, por ejemplo).
 marcar uno registra tiempo solo o se pregunta, se deciden con los objetivos. No cambia lo de
 las tareas.
 
-**Por decidir.** En qué versión sale la parte de tareas y tiempo (no en la 1.25, que queda sin
-migración: decidido el 2026-10-08).
+**Por decidir.** En qué versión sale la parte de tareas y tiempo. En la 1.34.1 no hay nada de
+esto en el código.
 
 ---
 
@@ -559,8 +527,7 @@ aloja el video; y si se enlaza la guía de uso.
 
 ## 37 · P2 · Finanzas personales: gastos del correo, Telegram y a mano, con avisos de ritmo
 
-**Esto es una épica.** Pedida el 2026-10-09; va **después de la 1.27** (panel de
-administración). El plan completo está en [`docs/specs/finanzas.md`](docs/specs/finanzas.md).
+**Esto es una épica.** Pedida el 2026-10-09. El plan completo está en [`docs/specs/finanzas.md`](docs/specs/finanzas.md).
 
 **Idea.** Llevar las finanzas personales sin capturar todo a mano: las compras con tarjeta
 entran solas de los correos del banco (y de las facturas CFDI), el efectivo se agrega por
@@ -580,26 +547,17 @@ pago de la tarjeta, una transferencia.
 **Aceptación.** Las de cada fase en el spec; en todas, que una compra con tarjeta cuente una
 sola vez aunque llegue por varios caminos.
 
-**Estado.** Fase 1 (módulo y registro a mano) hecha en la rama `feat/finanzas`, sin
-publicar: va después de la 1.27.
+**Estado (2026-12-27).** Publicada como página propia (`/finance`, Finanzas 0.9.0, con su número y
+su `CHANGELOG-FINANZAS.md`): registro a mano, tarjetas y MSI, presupuesto, apartados, rendimientos,
+préstamos y pagos del mes. De las fases falta:
+
+- **2, avisos y ritmo:** `fin_settings` ya tiene `expected_income_cents` y `day_notice_hour`, pero
+  nada los usa.
+- **3, correo y CFDI · 4, Telegram · 5, reporte mensual:** sin empezar.
+- Comparar el presupuesto con lo gastado: hoy solo lo hace *Pagos del mes*, con los aproximados.
 
 **Por decidir.** Los bancos del primer parser y lo demás que lista el spec (el periodo ya no:
 la app le pregunta a cada usuario si cobra por quincena o por mes).
-
----
-
-## 40 · P3 · Recurrente con fecha de fin que no se ve terminado
-
-**Visto por usuario el 2026-10-08**, por observar: al editar un gasto recurrente y ponerle
-fecha de fin (primer cobro 17/07/26, fin 17/08/26), no lo vio marcado como terminado.
-
-**Reproducido el 2026-10-13 con la API**, sin el síntoma: tras poner el fin, `next_date` es
-`None` y la lista dice "Terminado". Lo que sí pasaba: el cobro del 17 sep, anotado antes de
-poner el fin, se quedaba y seguía sumando (se corrige en la 1.27.1, preguntando al guardar
-si se borran los cobros posteriores al fin).
-
-**Siguiente paso.** Volver a probarlo y anotar qué se ve en la lista ("Siguiente: …"
-o "Terminado") y en la hoja. Si no se repite, cerrar la entrada.
 
 ---
 
@@ -615,8 +573,10 @@ para no tocar la app.
 (*Descargar mis datos*, exportar), Novedades, Reportar un problema, Aviso de privacidad y Cerrar
 sesión, y que las páginas de Configuración y Mi perfil se queden como están detrás de cada entrada.
 
-**Por decidir.** Si la campanita y el tema siguen sueltos arriba; si el panel reemplaza el menú de
-la inicial (1.29) o lo extiende; y qué pasa con el ⚙️ de la app, que hoy es de Hábitos.
+**Por decidir.** Si la campanita sigue suelta arriba; si el panel reemplaza el menú de la inicial
+(`#userMenu`: nombre, tema, ⚙️, versión y Cerrar sesión) o lo extiende; y si el ⚙️ se queda.
+
+---
 
 ## 44 · P3 · Un número de versión propio para el panel de administración
 
@@ -628,8 +588,10 @@ la inicial (1.29) o lo extiende; y qué pasa con el ⚙️ de la app, que hoy es
 `CHANGELOG-ADMIN.md` y tags `admin-vX.Y.Z`; el panel enseña su número, y un cambio solo del panel no mueve
 `VERSION`. No necesita Novedades (no lo ven los usuarios).
 
-**Por decidir.** Con qué número empieza (lo publicado hasta hoy salió dentro de Habit Tracker 1.27.0 a 1.28.0)
+**Por decidir.** Con qué número empieza (lo publicado hasta hoy salió dentro de las versiones de Habit Tracker, desde la 1.27.0)
 y si su `ExecStart` se reinicia aparte en un deploy que solo toca el panel.
+
+---
 
 ## 49 · P3 · Comparar el modelo de IA de los reportes (GPT-OSS contra Haiku)
 
@@ -645,15 +607,9 @@ va por AI Gateway con la llave guardada ahí (BYOK). A este volumen el precio no
 al proveedor (y el cambio del aviso se anuncia con 📢); si el modelo rechaza `temperature`, hacerla opcional en
 `backend/ai.py` con su prueba.
 
-## 50 · P2 · Grupos de proyectos
+---
 
-**Plan en [docs/specs/grupos-de-proyectos.md](docs/specs/grupos-de-proyectos.md)** (2026-10-26). Un grupo es un
-proyecto con hijos (`projects.parent_id`, con migración): un nivel, un solo grupo por proyecto, con tiempo y
-gastos propios ("General") y el total sumado. Para la 1.34.0: base, Proyectos, Reportes y Costos. Para después:
-repartir un gasto con el grupo como parte y por cantidad (sin inventario), y la idea de Costos como página propia
-hacia el punto de equilibrio.
-
-## 52 · P2 · Finanzas: Deudas, lo que falta (Finanzas 0.9 o después)
+## 52 · P2 · Finanzas: Deudas, lo que falta
 
 **Hecho en la 0.9 (2026-10-28):** Resumen › Deudas (pagos a tarjetas y a préstamos, mensualidades de MSI, sin sumarlos a
 los gastos), Cuentas › Deudas, y los préstamos: tipo, mensualidad, plazo y tasa; un pago es un solo movimiento con sus
@@ -663,7 +619,8 @@ y el siguiente.
 
 **Falta:**
 - **La mensualidad como fijo:** que un préstamo genere su pago cada mes (un fijo que sea transferencia, con sus intereses
-  de la tabla). Necesita `to_account_id` en `fin_recurring` (migración).
+  de la tabla). Necesita `to_account_id` en `fin_recurring` (**migración**), y hoy `category_id` es obligatoria ahí:
+  una transferencia no lleva categoría.
 - **Exportar (propuesta).** En *Datos › Exportar*, un CSV de deudas: cada una con lo que queda y sus pagos con fecha,
   capital e intereses. El CSV de movimientos podría llevar una columna de intereses.
 - **Compartir una deuda (decidido 2026-10-28), en dos pasos:**
@@ -671,3 +628,24 @@ y el siguiente.
      último. No abre acceso a nadie: quien lo usa decide qué manda y cuándo.
   2. Después, si hace falta, un enlace de solo lectura de **esa** deuda (nada más de la cuenta), que se puede apagar y
      caduca. Cambia el aviso de privacidad (lo de una cuenta queda a la vista de otra persona): va con su 📢.
+
+---
+
+## 53 · P3 · Logros: módulo hecho en una rama, sin unir
+
+**Encontrado el 2026-12-27** al revisar el backlog. La rama `ccr-36ab75c5-v7b5km` (14 commits del
+2026-10-15, sobre la 1.27.1) tiene un módulo **Logros** completo que nunca se unió ni se anotó aquí:
+línea del tiempo, vitrina, evidencias (PDF e imágenes), hitos automáticos por horas de un proyecto o
+días de un hábito, y un botón SOS. Su propia revisión está en el `REVIEW.md` de la rama.
+
+**Lo que hay que saber antes de retomarla.**
+
+- Choca con `main` en 11 archivos (`index.html`, `script.js`, `backend/models.py`, `backend/main.py`…).
+- Agrega una dependencia (**Pillow**, para validar imágenes y hacer miniaturas) y una carpeta de
+  archivos subidos (`UPLOADS_DIR`), que también hay que respaldar y borrar con la cuenta.
+- Solo tablas nuevas: sin migración.
+- Toca a la 17 (una meta cumplida podría ser un logro: la rama ya reserva el origen `objective`) y
+  a la 23 (los dos premian hitos).
+
+**Por decidir.** Retomarla sobre `main` (con o sin evidencias, que son lo que pide Pillow), dejarla
+en espera hasta terminar la 17, o descartarla.
