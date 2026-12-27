@@ -195,7 +195,8 @@ proveedores van en `backend/.env`, nunca en el repo ni en la base.
   uno por su lado. Pide una moneda por gasto y un tipo de cambio opcional: se diseña aparte.
 - **Entrega por correo o Telegram** (el correo depende de la entrada 26: SMTP y
   verificación).
-- **Servidor MCP de solo lectura** (opción B del brief), como capa delgada sobre la capa de
+- **Servidor MCP de solo lectura** (opción B del brief; hecho en la entrada 55 del BACKLOG, con
+  una clave por asistente en la cabecera: `backend/routers/mcp.py`), como capa delgada sobre la capa de
   métricas. Antes, verificar qué autenticación aceptan los conectores personalizados de
   Claude.ai (OAuth o sin autenticación; un token fijo en un header quizá solo sirva en
   Claude Code y Desktop).

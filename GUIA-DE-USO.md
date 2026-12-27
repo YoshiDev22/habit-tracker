@@ -77,8 +77,8 @@ texto. Puedes enviar hasta 5 al día.
 
 En *Mi perfil › Cambiar contraseña*: la actual y la nueva dos veces (mínimo 6
 caracteres). La casilla **Cerrar sesión en mis otros dispositivos** viene marcada: si la
-dejas, quien tuviera tu sesión abierta en otro lado tiene que volver a entrar. Aquí sigues
-dentro.
+dejas, quien tuviera tu sesión abierta en otro lado tiene que volver a entrar, y las claves de
+tus asistentes de IA, si tienes, se revocan. Aquí sigues dentro.
 
 ### Borrar tu cuenta
 
@@ -112,6 +112,8 @@ vez, si aún no sigues ningún hábito, abre directo en *Hábitos*. Los hábitos
   qué se envía** muestra exactamente lo que recibe: las instrucciones, las cifras del reporte
   (en minutos) con los nombres de tus proyectos, tareas y etiquetas, y lo que la app ya
   escribió; nunca tus registros uno por uno.
+- **Asistentes** (solo si tu cuenta tiene acceso): deja que un asistente de IA lea tu cuenta con
+  su propia clave (ver abajo).
 - **Pomodoro**: las duraciones del enfoque y los descansos.
 - **Accesibilidad › Tamaño del texto**: agranda toda la app (Normal, Grande o Muy grande). Se
   aplica al momento y se queda en ese dispositivo, también en la app instalada y aunque
@@ -137,6 +139,31 @@ no cortan tu racha. Todo se guarda al tocarlo.
   saber a qué hora local trabajaste (por ejemplo, si te desvelaste).
 
 En el calendario, los festivos que descansas llevan 🎉 en la esquina.
+
+### Asistentes
+
+Enciende **Asistentes** en *Configuración › Módulos* y entra en *Configuración › Asistentes*.
+Sirve para preguntarle a un asistente, como Claude Code, cosas como "¿qué tareas tengo
+pendientes de Tesis?" o "¿cuántas horas le dediqué esta semana?".
+
+1. Toca **Nueva clave**, ponle el nombre del asistente y elige **qué puede leer**: tareas,
+   tiempo, hábitos o métricas. Lo que no marques, no lo ve.
+2. Elige cuándo **vence**: 30 días, 90 o un año.
+3. **Copia la clave en ese momento**: no se vuelve a mostrar. Si la pierdes, revócala y crea
+   otra. Para Claude Code hay un comando listo para pegar en la terminal.
+
+- **Solo puede leer.** No crea, cambia ni borra nada, y nunca ve Finanzas, Costos, tu correo ni
+  tu nombre.
+- **Revocar** lo desconecta al momento. También se revocan todas al cambiar tu contraseña
+  cerrando las otras sesiones, y dejan de responder si apagas el módulo.
+- Cada clave dice cuándo se usó por última vez. Puedes tener hasta 5 activas; las que ya no
+  funcionan se quedan 30 días en la lista.
+- Quien tenga la clave puede leer lo que elegiste: trátala como una contraseña. Y lo que lea el
+  asistente llega a la empresa que lo ofrece.
+- Un texto pegado en una tarea o una nota puede intentar darle órdenes al asistente. La app lo
+  marca como dato, pero ten cuidado si ese asistente también tiene tu correo o un navegador.
+- Funciona con los asistentes que aceptan una clave en la cabecera, como Claude Code. Los
+  conectores de claude.ai y de la app de Claude piden otro tipo de conexión, que aún no está.
 
 ## Calendario de hábitos
 

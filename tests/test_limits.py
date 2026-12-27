@@ -328,3 +328,13 @@ def test_personal_finance(api):
     api.call("POST", "/api/finance/notes", {"title": "x" * 80, "body": "y" * 10_000}, expect=201)
     for bad in ({"title": "x" * 81}, {"title": ""}, {"body": "y" * 10_001}):
         assert api.call("POST", "/api/finance/notes", {"title": "Nota", **bad})[0] == 422, bad
+
+
+def test_assistant_key_fields(seeded):
+    from test_assistants import KEYS, assistants_on
+    api = assistants_on(seeded["api"])
+    good = {"name": "x" * 60, "permissions": ["tasks"], "days": 365}
+    for bad in ({"name": "x" * 61}, {"name": "  "}, {"permissions": []}, {"permissions": ["finance"]},
+                {"permissions": ["tasks"] * 11}, {"permissions": "tasks"}, {"days": 0}, {"days": 366}, {"days": None}):
+        assert api.call("POST", KEYS, {**good, **bad})[0] == 422, bad
+    api.call("POST", KEYS, good, expect=201)

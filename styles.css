@@ -6672,6 +6672,85 @@ button.day-log-date:focus-visible {
     display: none;
 }
 
+/* Configuración › Asistentes (assistants.js) */
+.settings-item[data-assistants-only][hidden],
+#assistantForm[hidden],
+.assistants-list:empty {
+    display: none;
+}
+
+.assistants-list {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.assistant-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.assistant-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.assistant-off strong {
+    color: var(--text-muted);
+}
+
+.assistant-start {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.assistant-revoke {
+    flex-shrink: 0;
+    width: auto;
+    min-height: 40px;
+    padding: 8px 14px;
+}
+
+.assistant-permissions {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+.assistant-permissions legend {
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.assistant-copy {
+    margin-bottom: 18px;
+}
+
+.assistant-copy .settings-group-title {
+    display: block;
+}
+
+.assistant-copy code {
+    display: block;
+    margin-bottom: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
 /* Configuración › Módulos › Ver qué se envía (la IA) */
 .ai-preview {
     margin-top: 10px;

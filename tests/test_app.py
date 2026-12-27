@@ -15,7 +15,7 @@ def test_frontend_files_are_served(client):
                  "/finance", "/finance.css", "/finance-icons.js", "/finance-app.js", "/finance-entry.js",
                  "/finance-settings.js", "/finance-accounts.js", "/finance-import.js", "/finance-data.js", "/finance-budget.js", "/finance-news.js", "/finance-search.js", "/finance-debts.js", "/finance-loans.js", "/finance-plan.js",
                  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",
-                 "/favicon.ico"]:
+                 "/favicon.ico", "/assistants.js"]:
         assert client.get(path).status_code == 200, path
     assert client.get("/manifest.webmanifest").headers["content-type"].startswith("application/manifest+json")
     assert client.get("/icons/icon-192.png").content[:8] == b"\x89PNG\r\n\x1a\n"

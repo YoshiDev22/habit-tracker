@@ -75,6 +75,10 @@ registrations = SlidingWindow(limit=5, window=60 * 60)
 # Descargar mis datos: 5 al día por cuenta. Arma la cuenta entera, y nadie
 # necesita bajarla más seguido
 exports = SlidingWindow(limit=5, window=24 * 60 * 60)
+# Assistants (/mcp): what one key can ask for, by key id, and the rejected keys by IP. A key
+# cannot be guessed (32 random bytes): the second one only stops the noise
+key_requests = SlidingWindow(limit=60, window=60)
+failed_keys = SlidingWindow(limit=20, window=15 * 60)
 
 
 def client_ip(request: Request) -> str:
@@ -98,3 +102,5 @@ def reset_all() -> None:
     failed_logins.reset()
     registrations.reset()
     exports.reset()
+    key_requests.reset()
+    failed_keys.reset()

@@ -15,6 +15,7 @@ from backend.auth import (
     get_current_user,
     token_for,
 )
+from backend import api_keys
 from backend.accounts import purge_user, schedule_deletion
 from backend.data_export import export_user
 from backend import ratelimit, security_log
@@ -249,6 +250,7 @@ def change_password(body: PasswordChange, request: Request, session: Session = D
     current_user.hashed_password = get_password_hash(body.new_password)
     if body.logout_others:
         current_user.token_version = (current_user.token_version or 0) + 1
+        api_keys.revoke_all(session, current_user)   # an assistant is one more session
     session.add(current_user)
     session.commit()
     session.refresh(current_user)
@@ -274,6 +276,7 @@ def delete_account(body: AccountDelete, request: Request, session: Session = Dep
     schedule_deletion(current_user)
     if body.logout_others:
         current_user.token_version = (current_user.token_version or 0) + 1
+        api_keys.revoke_all(session, current_user)   # an assistant is one more session
     session.add(current_user)
     session.commit()
     session.refresh(current_user)

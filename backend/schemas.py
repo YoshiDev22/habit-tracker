@@ -4,6 +4,7 @@ import re
 from typing import Optional, Dict, List
 from datetime import date as date_type, datetime
 from sqlalchemy import JSON
+from backend.api_keys import DAYS_VALID, DEFAULT_DAYS_VALID, PERMISSIONS as KEY_PERMISSIONS
 
 
 # ==================== Auth Schemas ====================
@@ -1436,6 +1437,60 @@ class FeedbackCreate(SQLModel):
 class FeedbackResponse(SQLModel):
     id: int
     created_at: datetime
+
+
+# ==================== Assistants' keys (BACKLOG 55) ====================
+
+class ApiKeyCreate(SQLModel):
+    """A new key: whose it is, what it can read and for how long."""
+    name: str = Field(max_length=60)
+    permissions: List[str] = Field(max_length=10)
+    days: int = DEFAULT_DAYS_VALID
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Escribe el nombre del asistente")
+        return v
+
+    @field_validator("permissions")
+    @classmethod
+    def validate_permissions(cls, v: List[str]) -> List[str]:
+        if not v:
+            raise ValueError("Elige al menos una cosa que pueda leer")
+        if set(v) - set(KEY_PERMISSIONS):
+            raise ValueError("Ese permiso no existe")
+        return v
+
+    @field_validator("days")
+    @classmethod
+    def validate_days(cls, v: int) -> int:
+        if v not in DAYS_VALID:
+            raise ValueError(f"La clave puede durar {', '.join(str(d) for d in DAYS_VALID)} días")
+        return v
+
+
+class ApiKeyResponse(SQLModel):
+    id: int
+    name: str
+    key_start: str                         # to recognize it; the key itself is never sent again
+    permissions: List[str]
+    state: str                             # active | expired | revoked
+    created_at: datetime
+    expires_at: datetime
+    last_used_at: Optional[datetime] = None
+    revoked_at: Optional[datetime] = None
+
+
+class ApiKeyCreated(ApiKeyResponse):
+    key: str                               # whole, only in this answer
+
+
+class ApiKeyListResponse(SQLModel):
+    keys: List[ApiKeyResponse]
+    max_active: int
 
 
 # ==================== Finanzas personales (épica 37) ====================

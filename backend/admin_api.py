@@ -24,6 +24,7 @@ from backend.models import (AccountMessage, AdminAction, AiCall, AiGrant, Announ
                             Habit, PomodoroSession, ProjectCost, Report, SecurityEvent, Task, User, UserModule, utc_now_naive)
 from backend.security_log import KINDS as SECURITY_KINDS, cleanup as cleanup_security_events, is_proxy_ip
 from backend.report_ai import ai_usage as account_ai_usage, extra_today
+from backend import api_keys
 from backend.modules import MODULES, access_title, resolve as resolve_module
 
 router = APIRouter()
@@ -260,7 +261,7 @@ GRANTABLE = tuple(name for name, default in MODULES.items() if not default["allo
 @router.put("/accounts/{user_id}/modules/{module}")
 def set_module_access(user_id: int, module: str, body: ModuleAccess, request: Request,
                       session: Session = Depends(get_session)) -> dict:
-    """Dar o quitar el acceso a un módulo (Maker, IA, Finanzas). Quitarlo lo apaga sin olvidar
+    """Dar o quitar el acceso a un módulo (Maker, IA, Finanzas, Asistentes). Quitarlo lo apaga sin olvidar
     lo que el usuario había elegido, como scripts/grant_module.py (que se queda para
     emergencias)."""
     if module not in MODULES:
@@ -348,6 +349,7 @@ def set_account_active(user_id: int, body: AccountActive, request: Request,
         if not body.active:
             # Sus sesiones no vuelven al reactivarla: hay que entrar otra vez
             user.token_version = (user.token_version or 0) + 1
+            api_keys.revoke_all(session, user)
         session.add(user)
         session.commit()
     return {"id": user.id, "active": user.is_active}

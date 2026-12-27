@@ -245,9 +245,19 @@ Los endpoints se agrupan por módulo, todos con prefijo `/api`:
 | `/api/tasks` | Tareas (tarjetas), con su estimado, su checklist y sus comentarios |
 | `/api/tags` | Etiquetas y tiempo por etiqueta |
 | `/api/pomodoro` | Registro y estadísticas de sesiones |
+| `/api/assistants` | Claves de los asistentes de IA (crear, ver y revocar) |
 | `/api/costs` | Plan Maker: gastos de cada proyecto, importación, categorías, resumen de costo y margen, y estimado contra real |
 
 Todos requieren `Authorization: Bearer <token>` salvo `/api/auth/*`, `/api`, `/api/version` y `/api/health`.
+
+Aparte está `POST /mcp`, un servidor MCP de solo lectura para asistentes de IA. Lleva su propia
+clave en la misma cabecera, que se crea en *Configuración › Asistentes* con el módulo encendido
+(`scripts/grant_module.py --module assistants`):
+
+```bash
+claude mcp add --transport http habit-tracker http://localhost:8000/mcp \
+  --header "Authorization: Bearer TU_CLAVE"
+```
 
 ### Ejemplo
 
@@ -293,6 +303,8 @@ habit-tracker/
 │   ├── auth.py            # Hashing, JWT, get_current_user
 │   ├── boards.py          # "Sin asignar" y columnas de las tareas de cada usuario
 │   ├── modules.py         # Módulos de cada cuenta y sus valores por defecto
+│   ├── api_keys.py        # Claves de los asistentes de IA
+│   ├── assistant_tools.py # Lo que un asistente puede leer por /mcp
 │   ├── costing.py         # Dinero del plan Maker: mano de obra, gastos, costo, margen, estimados
 │   ├── recurring_costs.py # Gastos repartidos entre proyectos y gastos recurrentes
 │   ├── reports.py         # Reportes guardados (tiempo, hábitos y costos) y cuáles faltan
@@ -303,7 +315,7 @@ habit-tracker/
 │   ├── accounts.py        # Borrar una cuenta, ya o a 30 días
 │   ├── ratelimit.py       # Límite de intentos de login y registro, por IP
 │   ├── .env.example       # Plantilla del .env (el .env real no se versiona)
-│   └── routers/           # auth, habits, projects, boards, tasks, tags, pomodoro, costs
+│   └── routers/           # auth, habits, projects, boards, tasks, tags, pomodoro, costs, assistants, mcp
 ├── docs/                  # Specs por fases y referencias de la racha
 ├── scripts/
 │   ├── migrate.py         # Columnas nuevas en tablas existentes (correr antes de reiniciar)
@@ -330,6 +342,7 @@ habit-tracker/
 ├── workdays.js            # Festivos y huso horario
 ├── settings.js            # ⚙️ Configuración (menú de desglose)
 ├── drilldown.js           # El menú de desglose que comparten los menús de opciones
+├── assistants.js          # Configuración › Asistentes
 ├── account.js             # Mi perfil: contraseña y borrar la cuenta
 ├── feedback.js            # Mi perfil › Reportar un problema
 ├── novedades.js           # Novedades tras actualizar (de NOVEDADES.md)

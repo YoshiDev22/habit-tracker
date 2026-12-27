@@ -143,6 +143,22 @@ def test_time_and_habits(seeded):
     assert other.call("PATCH", "/api/habits/day/2026-01-05", {"habit_key": "gym", "done": True})[0] == 404
 
 
+def test_assistants(seeded, client):
+    from test_assistants import ask, assistants_on, new_key, refused
+    api, other = assistants_on(seeded["api"]), assistants_on(seeded["other"], "otro@test.com")
+    mine_key, theirs = new_key(api), new_key(other)
+    # Their keys are not mine to see or revoke
+    assert [k["id"] for k in other.call("GET", "/api/assistants/keys", expect=200)[1]["keys"]] == [theirs["id"]]
+    assert other.call("DELETE", f"/api/assistants/keys/{mine_key['id']}")[0] == 404
+    # And a key reads only its own account
+    assert [t["title"] for t in ask(client, theirs["key"], "list_tasks", include_done=True)["tasks"]] == ["Tarea ajena"]
+    assert "no existe" in refused(client, theirs["key"], "get_task", task_id=mine(seeded)["task"]["id"])
+    assert "no existe" in refused(client, theirs["key"], "list_tasks", project_id=seeded["project"]["id"])
+    today = date.today().isoformat()
+    assert ask(client, theirs["key"], "get_time_summary", date_from=today, date_to=today)["total_minutes"] == 0
+    assert ask(client, theirs["key"], "get_metrics", date_from=today, date_to=today)["total_seconds"] == 0
+
+
 def test_costs(seeded):
     from test_finance import maker_on
     api, other = seeded["api"], seeded["other"]
