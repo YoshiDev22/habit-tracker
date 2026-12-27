@@ -1238,6 +1238,137 @@ body.has-pomodoro-bar {
     color: var(--accent);
 }
 
+/* Marked by time (habit-time.js): the progress of the day under each habit, the ⏱ of
+   Configuración › Hábitos, the page of a rule and its message */
+.habit-time-text {
+    grid-column: 1 / -1;
+    margin: -4px 0 4px 34px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.habit-option {
+    flex-wrap: wrap;
+}
+
+.habit-option .habit-name {
+    flex-basis: 0;
+}
+
+.habit-time-btn {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.55;
+}
+
+.habit-time-btn:hover,
+.habit-time-btn:focus-visible,
+.habit-time-btn.active {
+    border-color: var(--accent);
+    opacity: 1;
+}
+
+.habit-time-btn ~ .habit-color {
+    margin-left: 0;
+}
+
+.habit-time-summary {
+    flex: 1 0 100%;
+    margin: -6px 0 0;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.habit-time-summary[hidden] {
+    display: none;
+}
+
+.habit-time-habit {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.habit-time-minutes {
+    max-width: 160px;
+    margin: 14px 0 18px;
+}
+
+.habit-time-sources {
+    display: flex;
+    flex-direction: column;
+}
+
+.habit-time-source {
+    padding: 8px 2px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.habit-time-source input {
+    accent-color: var(--accent);
+}
+
+.habit-time-source .habit-suggestion-dot {
+    flex-shrink: 0;
+    margin-top: 6px;    /* on the first line, like the checkbox */
+}
+
+.habit-time-source.in-group {
+    padding-left: 26px;
+}
+
+.habit-time-source:has(input:disabled) {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.habit-time-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.habit-time-actions .submit-btn {
+    width: 100%;
+}
+
+.habit-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 1200;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--accent);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.85rem;
+    white-space: pre-line;
+}
+
+.habit-toast.hidden {
+    display: none;
+}
+
 .habit-note-text {
     grid-column: 1 / -1;
     margin: -4px 0 4px 34px;

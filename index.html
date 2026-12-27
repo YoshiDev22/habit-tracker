@@ -738,6 +738,33 @@
                     </div>
                 </section>
 
+                <!-- The time rule of one habit (habit-time.js), opened from its ⏱. ‹ goes
+                     back to Hábitos (data-parent), and it saves with its own button. -->
+                <section class="settings-page" data-section="habit-time" data-parent="habits" data-habits-only data-title="Marcar por tiempo">
+                    <form class="settings-body" id="habitTimeForm" novalidate>
+                        <p class="habit-time-habit" id="habitTimeHabit"></p>
+                        <p class="module-hint">Se marca solo el día que registres este tiempo. Cuenta de hoy en adelante: los días que ya pasaron no cambian.</p>
+                        <label class="work-field habit-time-minutes">
+                            <span>Minutos al día</span>
+                            <input type="number" id="habitTimeMinutes" min="1" max="1440" step="1" inputmode="numeric" placeholder="60">
+                        </label>
+                        <div class="settings-group">
+                            <h3 class="settings-group-title">Proyectos y grupos</h3>
+                            <div class="habit-time-sources" id="habitTimeProjects"></div>
+                        </div>
+                        <div class="settings-group" id="habitTimeTagsGroup">
+                            <h3 class="settings-group-title">Etiquetas</h3>
+                            <div class="habit-time-sources" id="habitTimeTags"></div>
+                        </div>
+                        <div class="habit-time-actions">
+                            <div id="habitTimeError" class="form-error hidden" role="alert"></div>
+                            <p class="config-pomo-status" id="habitTimeStatus" role="status"></p>
+                            <button type="submit" class="submit-btn">Guardar regla</button>
+                            <button type="button" class="link-btn" id="habitTimeRemove" hidden>Quitar la regla</button>
+                        </div>
+                    </form>
+                </section>
+
                 <!-- Días y horario: qué días cuentan y a qué hora. Descanso (habits.js),
                      vacaciones (habits.js, loadPauses) y festivos y huso (workdays.js); todo
                      se guarda al tocarlo. Los festivos se guardan en este dispositivo y ↻ los
@@ -1490,6 +1517,10 @@
         </div>
     </div>
 
+    <!-- A habit that marked or unmarked itself (habit-time.js). Above the modals: time
+         is corrected inside one -->
+    <div id="habitToast" class="habit-toast hidden" role="status"></div>
+
     <script src="core.js"></script>
     <script src="script.js"></script>
     <script src="feedback.js"></script>
@@ -1504,6 +1535,7 @@
     <script src="notifications.js"></script>
     <script src="workdays.js"></script>
     <script src="settings.js"></script>
+    <script src="habit-time.js"></script>
     <script src="saved-reports.js"></script>
     <script src="account.js"></script>
     <script src="costs-recurring.js"></script>

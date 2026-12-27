@@ -1223,7 +1223,7 @@ dayLogListEl.addEventListener('click', async (event) => {
     });
     if (!ok) return;
     try {
-        await apiFetch(`/api/pomodoro/${sessionId}`, { method: 'DELETE' });
+        await apiFetch(`/api/pomodoro/${sessionId}?today=${getDateKey(new Date())}`, { method: 'DELETE' });
         projectsState.tasksByProject = {};
         await loadProjects();
     } catch (error) {
@@ -1829,7 +1829,7 @@ async function submitLogTime(event) {
 
     try {
         if (logTimeSessionId) {
-            await apiFetch(`/api/pomodoro/${logTimeSessionId}`, { method: 'PATCH', json: payload });
+            await apiFetch(`/api/pomodoro/${logTimeSessionId}?today=${getDateKey(new Date())}`, { method: 'PATCH', json: payload });
         } else {
             await apiFetch('/api/pomodoro', {
                 method: 'POST',

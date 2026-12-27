@@ -298,6 +298,7 @@ habit-tracker/
 │   ├── reports.py         # Reportes guardados (tiempo, hábitos y costos) y cuáles faltan
 │   ├── metrics.py         # Las cifras de un periodo (lo que leen los reportes)
 │   ├── habit_report.py    # Cifras y texto del reporte de hábitos
+│   ├── habit_time.py      # Hábitos que se marcan solos por tiempo
 │   ├── cost_report.py     # Cifras y texto del reporte de costos
 │   ├── report_ai.py       # El texto de los reportes escrito por la IA (opcional)
 │   ├── accounts.py        # Borrar una cuenta, ya o a 30 días
@@ -329,6 +330,7 @@ habit-tracker/
 ├── notifications.js       # La campanita: registros por confirmar
 ├── workdays.js            # Festivos y huso horario
 ├── settings.js            # ⚙️ Configuración (menú de desglose)
+├── habit-time.js          # Hábitos que se marcan solos por tiempo
 ├── drilldown.js           # El menú de desglose que comparten los menús de opciones
 ├── account.js             # Mi perfil: contraseña y borrar la cuenta
 ├── feedback.js            # Mi perfil › Reportar un problema

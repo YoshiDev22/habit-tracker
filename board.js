@@ -1144,7 +1144,7 @@ cardHistoryEl.addEventListener('click', async (event) => {
     });
     if (!ok) return;
     try {
-        await apiFetch(`/api/pomodoro/${sessionId}`, { method: 'DELETE' });
+        await apiFetch(`/api/pomodoro/${sessionId}?today=${getDateKey(new Date())}`, { method: 'DELETE' });
         await refreshAfterBoardChange();
     } catch (error) {
         console.error('Error al eliminar el registro:', error);
@@ -2467,7 +2467,7 @@ configTagsEl.addEventListener('click', async (event) => {
     const tagId = Number(event.target.closest('.config-row').dataset.itemId);
     const tag = configState.tags.find(t => t.id === tagId);
     const ok = await confirmDialog(
-        `"${tag.name}" se quitará de todas sus tareas. Las tareas y su tiempo no cambian.`,
+        `"${tag.name}" se quitará de todas sus tareas. Las tareas y su tiempo no cambian.${habitRuleWarning({ tagId })}`,
         { title: '¿Eliminar etiqueta?', confirmLabel: 'Eliminar', danger: true }
     );
     if (!ok) return;

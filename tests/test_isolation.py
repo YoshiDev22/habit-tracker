@@ -139,6 +139,18 @@ def test_time_and_habits(seeded):
                                        {"start_date": str(today), "end_date": str(today)}, expect=201)
     assert other.call("GET", "/api/habits/pauses", expect=200)[1]["pauses"] == []
     assert other.call("DELETE", f"/api/habits/pauses/{mine_pause['id']}?today={today}")[0] == 404
+    # A time rule: not on someone else's habit, nor fed by their project or tag
+    rule = {"minutes": 30, "project_ids": [seeded["project"]["id"]], "tag_ids": [m["tag"]["id"]]}
+    url = f"/api/habits/definitions/{m['habit']['id']}/time-rule"
+    seeded["api"].call("PUT", f"{url}?today={today}", rule, expect=200)
+    assert other.call("GET", "/api/habits/time-rules", expect=200)[1]["rules"] == []
+    assert other.call("GET", f"/api/habits/time-progress?date_from={today}&date_to={today}", expect=200)[1]["days"] == []
+    assert other.call("PUT", url, {"minutes": 30, "project_ids": [seeded["other_project"]["id"]]})[0] == 404
+    assert other.call("DELETE", url)[0] == 404
+    _, own_habit = other.call("POST", "/api/habits/definitions", {"key": "leer", "label": "Leer"}, expect=201)
+    own_url = f"/api/habits/definitions/{own_habit['id']}/time-rule"
+    assert other.call("PUT", own_url, {"minutes": 30, "project_ids": rule["project_ids"]})[0] == 404
+    assert other.call("PUT", own_url, {"minutes": 30, "tag_ids": rule["tag_ids"]})[0] == 404
     # Marcar un día toca solo los registros propios: el hábito ajeno no existe para él
     assert other.call("PATCH", "/api/habits/day/2026-01-05", {"habit_key": "gym", "done": True})[0] == 404
 

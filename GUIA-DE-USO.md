@@ -162,6 +162,8 @@ La pestaña **Calendario** es la vista de inicio.
   Es solo para ti: **no marca el hábito ni cambia la racha**. Un día con notas lleva un
   punto pequeño en la esquina de abajo. Las notas salen en el CSV de hábitos y en el
   reporte de hábitos.
+- **Hábitos que se marcan por tiempo**: si un hábito tiene una regla (ver más abajo), debajo
+  sale su avance, como "40 de 60 min", y si ese día se marcó solo o a mano.
 - **Cómo se ve cada tipo de día**: descanso, atenuado; cubierto por un escudo, con fondo
   azulado y 🛡️ en la esquina; de vacaciones, rayado; festivo que descansas, con 🎉.
 - **"¿Olvidaste anotar ayer?"**: si ayer quedó vacío y tenías racha, al abrir la app te lo
@@ -192,6 +194,24 @@ ellos: lo que no sigues no ocupa sitio ahí.
 - **Cambiar el nombre**: toca el nombre del hábito y escríbelo de nuevo, y pulsa "Guardar
   Hábitos". Conserva todos sus días y su racha: renombrar "Gym" a "Ejercicio" no empieza
   de cero. No puede quedar vacío.
+- **Marcarlo por tiempo**: el **⏱** de cada hábito abre su regla: los minutos al día y de qué
+  proyectos, grupos o etiquetas salen. El día que registres ese tiempo, el hábito se marca
+  solo y la app te lo dice. Por ejemplo, *Tesis* con 60 minutos del proyecto Tesis. Un hábito
+  recién añadido enseña su ⏱ después de "Guardar Hábitos".
+  - Un **grupo** suma el tiempo de sus proyectos, y un registro que entra por dos lados (el
+    proyecto y una etiqueta) cuenta una sola vez.
+  - Cuenta el tiempo de enfoque ya guardado, del cronómetro o a mano. El que está *por
+    confirmar* cuenta cuando lo confirmas, y un cronómetro en marcha, cuando lo detienes.
+  - **Los días que ya pasaron no cambian.** La regla cuenta desde el día en que la creas, y
+    puedes cambiar los minutos cuando quieras: valen de hoy en adelante. Si registras tarde el
+    tiempo de un día anterior (posterior a la regla), ese día puede ganar su marca; nunca la
+    pierde.
+  - **Hoy**, si corriges o borras tiempo y ya no llegas, se quita la marca que puso la regla y
+    la app te avisa. La que pusiste a mano no se toca.
+  - Si **desmarcas** el hábito a mano, la regla no lo vuelve a marcar ese día.
+  - **Quitar la regla** deja el hábito para marcarlo a mano y conserva los días ya marcados.
+    Borrar el proyecto o la etiqueta los saca de la regla; si era lo único que tenía, la regla
+    termina.
 - **Dejar de seguir uno**: desmarca su casilla y pulsa "Guardar Hábitos". **No se borra
   nada**: se archiva con todo su historial intacto y baja a la lista **"Anteriores u
   ocultos"** del final. En los meses donde lo hiciste sigue apareciendo en su lugar

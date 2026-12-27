@@ -82,6 +82,7 @@ habit-tracker/
 │   ├── report_ai.py       # El texto escrito por la IA: qué se envía, validación y límite diario
 │   ├── report_kinds.py    # Los temas de un reporte guardado (tiempo, hábitos, costos) en su kind
 │   ├── habit_report.py    # Cifras y texto de reglas del reporte de hábitos
+│   ├── habit_time.py      # Hábitos marcados por tiempo: qué cuenta y cuándo se marca un día
 │   ├── cost_report.py     # Cifras y texto de reglas del reporte mensual de costos (Maker)
 │   ├── ai.py              # El proveedor de IA (uno por instancia, en .env): una sola llamada
 │   ├── accounts.py        # Borrar una cuenta (ya, o programada a 30 días) y todo lo suyo
@@ -155,6 +156,7 @@ habit-tracker/
 ├── notifications.js       # La campanita: centro de avisos (pendientes, avisos y hechos)
 ├── workdays.js            # Configuración › Días y horario: festivos y huso; festivos del calendario (🎉)
 ├── settings.js            # ⚙️ Configuración: menú y páginas que se deslizan, pomodoro
+├── habit-time.js          # Hábitos marcados por tiempo: su regla, el avance del día y el aviso
 ├── saved-reports.js       # Reportes guardados: botón por periodo, lista, vista e impresión a PDF
 ├── account.js             # Mi perfil: su menú, Cambiar contraseña y Borrar mi cuenta
 ├── feedback.js            # Mi perfil › Reportar un problema, y los errores de la sesión
@@ -283,6 +285,24 @@ Lo que no se deduce leyendo los modelos:
   (`monthNotesCache`), las edita con el ✎ de cada fila del popover (fuera del botón del
   hábito, porque marcarlo cierra el popover) y pinta `.day-note-dot`. Salen en el CSV y en
   el reporte de hábitos (`metrics.notes`); la IA las recibe como datos, no instrucciones.
+- **Hábitos marcados por tiempo (1.35)**: `backend/habit_time.py` y `habit-time.js`. Una regla
+  por hábito: fuentes en `habit_time_sources` (un proyecto —un grupo suma sus proyectos— o una
+  etiqueta) y mínimos en `habit_time_minimums`, **una fila por cambio** con su `from_date`, así
+  que cada día conserva el mínimo que tenía. La marca va a `habit_entries` como cualquiera (la
+  racha no sabe de reglas) y `habit_auto_marks` dice de quién es: `auto` (la puso la regla),
+  `off` (la quitó el usuario: la regla no insiste ese día), sin fila (a mano).
+  - **Lo pasado no se toca**: nada antes de `from_date`, y un día anterior a hoy solo puede ganar
+    una marca (tiempo registrado tarde), nunca perderla. Solo corregir o borrar una sesión de
+    **hoy** quita una marca, y solo si es `auto` (`sync_rules(..., can_unmark=True)`).
+  - **Todo lo que cambia tiempo llama a `sync_rules()`** después de su commit: crear, corregir o
+    borrar una sesión, mover una tarea de proyecto o cambiarle etiquetas, meter un proyecto en un
+    grupo. Un endpoint nuevo que cambie el tiempo de un día también. Todo lo que marca a mano,
+    a `record_manual()`; lo que borra un proyecto o una etiqueta, a `forget_source()`.
+  - Cuentan las sesiones de enfoque sin `needs_review`, por `session_date`, cada una una vez por
+    hábito. El tiempo sale solo de `pomodoro_sessions` y este archivo nunca escribe ahí: si un
+    hábito llega a crear tiempo (BACKLOG 33), ese tiempo no debe contar para las reglas.
+  - En el navegador, `refreshHabitTime()` corre en `projectsChangedHooks`, vuelve a leer las
+    marcas y avisa (`#habitToast`) si la de hoy cambió sola.
 - **Marcar o desmarcar toca un solo par (hábito, día)**: `PATCH /api/habits/day/{fecha}`
   con `{habit_key, done}`, que cambia esa clave sobre lo guardado (`markHabitOnDay()` en
   `habits.js`). `POST /api/habits` reemplaza el día entero y la pantalla ya no lo usa:
@@ -828,6 +848,7 @@ orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `fin
 <script src="notifications.js"></script> <!-- la campanita: usa openLogTimeModal de pomodoro.js y el() de reports.js -->
 <script src="workdays.js"></script>     <!-- festivos y huso en Configuración: usa el() de reports.js -->
 <script src="settings.js"></script>     <!-- ⚙️ Configuración: usa habits.js (el modal) y workdays.js -->
+<script src="habit-time.js"></script>   <!-- reglas por tiempo: usa projects.js, board.js y settings.js -->
 <script src="saved-reports.js"></script> <!-- reportes guardados: usa los helpers de reports.js -->
 <script src="account.js"></script>      <!-- contraseña y borrar la cuenta: usa confirmDialog y handleLogout -->
 <script src="costs-recurring.js"></script> <!-- reparto y recurrentes: usa costsState y loadCostRows de costs.js -->
@@ -916,6 +937,8 @@ descanso y las frases de las ayudas que hablan de la racha llevan `data-habits-o
 las apps de productividad). El pie solo se ve en la página Hábitos. Lo llena `showHabitsSetup()`
 (`habits.js`), que al final llama a `onSettingsOpened()` (`settings.js`): abre el menú, o
 Hábitos como bienvenida si aún no hay hábitos; `openSettings(nombre)` abre directo una página.
+Una página dentro de otra lleva `data-parent` (*Marcar por tiempo*, desde el ⏱ de un hábito):
+‹ y Escape vuelven a esa, no al menú.
 
 **Todo menú de opciones es de desglose (drill-down), nunca un acordeón** (decidido el
 2026-10-05): una lista de filas de solo texto con una línea de ayuda y "›"; cada fila

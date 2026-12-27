@@ -186,6 +186,12 @@ def settings_js():
     return frontend_file("settings.js")
 
 
+@app.get("/habit-time.js")
+def habit_time_js():
+    """Serve habit-time.js"""
+    return frontend_file("habit-time.js")
+
+
 @app.get("/saved-reports.js")
 def saved_reports_js():
     """Serve saved-reports.js"""

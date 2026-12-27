@@ -88,6 +88,23 @@ def test_habit_day(api):
     assert api.call("PATCH", f"/api/habits/day/{day}", {"habit_key": "nuevo", "done": True})[0] == 422
 
 
+def test_habit_time_rule(api):
+    api.login("regla-tope@test.com")
+    _, habit = api.call("POST", "/api/habits/definitions", {"key": "tesis", "label": "Tesis"}, expect=201)
+    _, project = api.call("POST", "/api/projects", {"name": "Tesis"}, expect=201)
+    url = f"/api/habits/definitions/{habit['id']}/time-rule"
+    for minutes in (0, -5, 1441):
+        assert api.call("PUT", url, {"minutes": minutes, "project_ids": [project["id"]]})[0] == 422
+    assert api.call("PUT", url, {"minutes": 60})[0] == 422                       # no source
+    assert api.call("PUT", url, {"minutes": 60, "project_ids": list(range(51))})[0] == 422
+    assert api.call("PUT", url, {"minutes": 60, "tag_ids": list(range(51))})[0] == 422
+    api.call("PUT", url, {"minutes": 1440, "project_ids": [project["id"]] * 2}, expect=200)
+    today = date.today()
+    far = today - timedelta(days=400)
+    assert api.call("GET", f"/api/habits/time-progress?date_from={far}&date_to={today}")[0] == 422
+    assert api.call("GET", f"/api/habits/time-progress?date_from={today}&date_to={far}")[0] == 422
+
+
 def test_pause_length(api):
     api.login("pausas-tope@test.com")
     today = date.today()

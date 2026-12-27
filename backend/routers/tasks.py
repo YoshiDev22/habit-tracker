@@ -16,6 +16,7 @@ from backend.schemas import (
 )
 from backend.auth import get_current_user
 from backend.dates import resolve_client_today
+from backend.habit_time import rule_today, sync_rules
 from backend.boards import (
     DEFAULT_BOARD_NAME, add_board_with_columns, ensure_user_setup, default_board_id,
     first_column_id, get_owned_board, get_owned_column, unassigned_project_id,
@@ -410,11 +411,16 @@ def update_task(
             s.project_id = update_data["project_id"]
             session.add(s)
 
+    # Its time now belongs to another project or tag: it can complete a habit today
+    moves_time = tag_ids is not None or update_data.get("project_id", task.project_id) != task.project_id
     for field, value in update_data.items():
         setattr(task, field, value)
 
     session.add(task)
     session.commit()
+    if moves_time:
+        day = rule_today(session, current_user, today)
+        sync_rules(session, current_user, {day}, day)
     session.refresh(task)
 
     return _task_responses(session, current_user.id, [task])[0]

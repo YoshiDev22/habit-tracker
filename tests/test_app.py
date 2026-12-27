@@ -11,7 +11,7 @@ def test_public_routes(api):
 
 def test_frontend_files_are_served(client):
     for path in ["/", "/index.html", "/styles.css", "/script.js", "/habits.js", "/projects.js",
-                 "/board.js", "/pomodoro.js", "/reports.js", "/project-overview.js", "/costs.js", "/notifications.js", "/workdays.js", "/settings.js", "/saved-reports.js", "/account.js", "/drilldown.js", "/core.js", "/manifest.webmanifest",
+                 "/board.js", "/pomodoro.js", "/reports.js", "/project-overview.js", "/costs.js", "/notifications.js", "/workdays.js", "/settings.js", "/habit-time.js", "/saved-reports.js", "/account.js", "/drilldown.js", "/core.js", "/manifest.webmanifest",
                  "/finance", "/finance.css", "/finance-icons.js", "/finance-app.js", "/finance-entry.js",
                  "/finance-settings.js", "/finance-accounts.js", "/finance-import.js", "/finance-data.js", "/finance-budget.js", "/finance-news.js", "/finance-search.js", "/finance-debts.js", "/finance-loans.js", "/finance-plan.js",
                  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",

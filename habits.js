@@ -248,7 +248,7 @@ async function editEmojiFromButton(button, habitName) {
 //
 // El emoji va en su propio campo, no pegado al nombre: es lo que lo hace
 // editable, y es lo que evita que vuelva a terminar guardado dentro del label.
-function buildHabitRow({ key, label, icon, color, checked }) {
+function buildHabitRow({ id, key, label, icon, color, checked }) {
     const row = document.createElement('label');
     row.className = 'habit-option';
     row.dataset.habitKey = key;
@@ -295,6 +295,7 @@ function buildHabitRow({ key, label, icon, color, checked }) {
     colorInput.dataset.habit = key;
 
     row.append(checkbox, check, iconBtn, name, colorInput);
+    addHabitTimeButton(row, id);   // ⏱ (habit-time.js)
     return row;
 }
 
@@ -310,6 +311,7 @@ function renderHabitRows(habits) {
     habitsOptions.innerHTML = '';
     habits.forEach(habit => {
         habitsOptions.appendChild(buildHabitRow({
+            id: habit.id,
             key: habit.key,
             label: habit.label || habit.key,
             icon: habit.icon,
@@ -567,6 +569,7 @@ function isHabitsSetupDirty() {
 // hábito ya escribieron en el backend, así que siguen llamando a
 // hideHabitsSetup() directo: preguntarles si quieren descartar sería mentira.
 async function closeHabitsSetup() {
+    if (!await leaveHabitTime()) return;   // a rule with unsaved changes (habit-time.js)
     if (isHabitsSetupDirty()) {
         const ok = await confirmDialog('Tienes cambios sin guardar en tus hábitos. ¿Seguro que quieres salir?', {
             confirmLabel: 'Salir sin guardar',
@@ -934,6 +937,7 @@ async function markHabitOnDay(dateKey, habitKey, done) {
         json: { habit_key: habitKey, done }
     });
     const data = entry.habits_data || {};
+    setManualMark(dateKey, habitKey, done);    // habit-time.js
     if (Object.values(data).some(Boolean)) {
         habitsData[dateKey] = data;
     } else {
@@ -1169,6 +1173,7 @@ function renderCalendar() {
     const monthHabits = habitsForMonth(year, month);
     loadMonthHabits(year, month);
     loadMonthNotes(year, month);
+    loadMonthTime(year, month);    // habit-time.js
     
     // Limpiar grid
     daysGrid.innerHTML = '';
@@ -1374,8 +1379,11 @@ function showHabitPopover(dateKey, targetCell) {
     let left = rect.left - containerRect.left + rect.width / 2;
     let top = rect.bottom - containerRect.top + 8;
     
-    // Ajustar si sale de la pantalla
-    const popoverWidth = 180;
+    // Ajustar si sale de la pantalla. Its real width: the progress of a rule makes it
+    // wider than its minimum, and on a phone the last column ran off the edge
+    habitPopover.style.left = '50%';
+    habitPopover.classList.remove('hidden');
+    const popoverWidth = habitPopover.offsetWidth;
     if (left - popoverWidth / 2 < 10) {
         left = 10 + popoverWidth / 2;
     } else if (left + popoverWidth / 2 > containerRect.width - 10) {
@@ -1384,7 +1392,6 @@ function showHabitPopover(dateKey, targetCell) {
     
     habitPopover.style.left = `${left}px`;
     habitPopover.style.top = `${top}px`;
-    habitPopover.classList.remove('hidden');
 }
 
 function hideHabitPopover() {
@@ -1709,6 +1716,7 @@ function renderHabitPopoverButtons(dateKey) {
             row.className = 'habit-row';
             row.appendChild(btn);
             buildNoteControls(row, dateKey, habit);
+            buildHabitTime(row, dateKey, habit);   // habit-time.js
             habitsList.appendChild(row);
         } else {
             habitsList.appendChild(btn);

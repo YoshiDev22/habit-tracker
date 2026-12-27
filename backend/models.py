@@ -275,6 +275,62 @@ class HabitNote(SQLModel, table=True):
     updated_at: datetime = Field(default_factory=lambda: utc_now_naive())
 
 
+class HabitTimeSource(SQLModel, table=True):
+    """
+    Where a time rule reads its minutes from (backend/habit_time.py): a project
+    (a group adds its member projects) or a tag, never both. It counts from
+    `from_date` on, so adding a source does not reach back. New table: create_all().
+    """
+    __tablename__ = "habit_time_sources"
+    __table_args__ = (
+        UniqueConstraint("habit_id", "project_id", name="uq_habit_time_sources_habit_project"),
+        UniqueConstraint("habit_id", "tag_id", name="uq_habit_time_sources_habit_tag"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    habit_id: int = Field(foreign_key="habits.id", index=True)
+    project_id: Optional[int] = Field(default=None, foreign_key="projects.id", index=True)
+    tag_id: Optional[int] = Field(default=None, foreign_key="tags.id", index=True)
+    from_date: date_type
+
+
+class HabitTimeMinimum(SQLModel, table=True):
+    """
+    The daily minutes a rule asks for, from `from_date` (LOCAL date) until the next
+    row. Changing the minimum adds a row instead of rewriting the old one: each day
+    keeps the minimum it had. No row on or before a day = no rule that day. New
+    table: create_all().
+    """
+    __tablename__ = "habit_time_minimums"
+    __table_args__ = (UniqueConstraint("habit_id", "from_date", name="uq_habit_time_minimums_habit_date"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    habit_id: int = Field(foreign_key="habits.id", index=True)
+    from_date: date_type
+    minutes: int
+
+
+class HabitAutoMark(SQLModel, table=True):
+    """
+    What the rule and the user said about one habit on one day. "auto": the rule
+    marked it, when the day reached `minutes`. "off": the user unmarked it by hand,
+    so the rule leaves that day alone. No row: a manual mark, or nothing. The mark
+    itself is still in habit_entries. By habit_key, like habits_data. New table:
+    create_all().
+    """
+    __tablename__ = "habit_auto_marks"
+    __table_args__ = (UniqueConstraint("user_id", "habit_key", "entry_date", name="uq_habit_auto_marks_user_habit_day"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    habit_key: str
+    entry_date: date_type = Field(index=True)
+    state: str  # auto | off
+    minutes: Optional[int] = Field(default=None)
+
+
 class StreakPause(SQLModel, table=True):
     """
     Pausa por vacaciones: del start_date al end_date (fechas LOCALES, incluidas)
