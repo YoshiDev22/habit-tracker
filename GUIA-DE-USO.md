@@ -432,6 +432,11 @@ cuesta además de tus horas: licencias, materiales, servicios, tokens de IA…
   tabla enseña solo costo, disponible y margen. El precio y el presupuesto se editan
   tocando su cifra. Si tienes proyectos en monedas distintas, cada moneda va aparte: la app
   nunca las suma ni convierte.
+- **Periodo**: **Mes**, **Año** o **Todo**, con ‹ › para moverte. Cambia el resumen, la tabla y
+  la gráfica; siempre abre en *Todo*. El presupuesto y el precio son del proyecto entero, así
+  que *Disponible* y *Margen* cuentan todo lo gastado hasta el final del periodo (lo mismo que
+  dice el reporte de costos de ese mes). La hoja de gastos enseña siempre todos los del
+  proyecto, y *Tus estimados*, todo tu historial.
 - **Reporte de costos**, hasta arriba: elige el mes y toca **Generar reporte** (o **Ver
   reporte** si ya existe). Se arma como el de tiempo: una tabla del mes anterior contra
   este (costo, mano de obra, gastos, horas), la gráfica de mano de obra y gastos por

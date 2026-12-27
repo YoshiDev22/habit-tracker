@@ -270,6 +270,20 @@
                         <button type="button" id="costsReportBtn" class="submit-btn btn-neutral reports-saved-btn">Generar reporte</button>
                         <button type="button" id="costsReportsListBtn" class="link-btn">Reportes de costos</button>
                     </div>
+                    <!-- The period of the summary, the table and the chart (costs.js). It opens in
+                         Todo; ‹ › only show with a month or a year -->
+                    <div class="reports-toolbar costs-period">
+                        <div class="view-toggle" role="group" aria-label="Periodo">
+                            <button type="button" class="view-toggle-btn" data-costs-period="month" aria-pressed="false">Mes</button>
+                            <button type="button" class="view-toggle-btn" data-costs-period="year" aria-pressed="false">Año</button>
+                            <button type="button" class="view-toggle-btn" data-costs-period="all" aria-pressed="true">Todo</button>
+                        </div>
+                        <div class="reports-nav hidden" id="costsPeriodNav">
+                            <button id="costsPeriodPrev" class="nav-btn" type="button" aria-label="Periodo anterior">&lt;</button>
+                            <h2 id="costsPeriodLabel" class="reports-range-label" aria-live="polite"></h2>
+                            <button id="costsPeriodNext" class="nav-btn" type="button" aria-label="Periodo siguiente">&gt;</button>
+                        </div>
+                    </div>
                     <div id="costsSummary" class="costs-summary" aria-live="polite"></div>
 
                     <section class="report-card costs-sheet-card">
@@ -283,6 +297,7 @@
                         <p class="costs-hint">Escribe en las celdas: cada cambio se guarda solo. Para traer varios
                             de una vez, copia filas de Excel o Google Sheets y pégalas aquí (Ctrl+V), o
                             <button type="button" id="costsImportBtn" class="link-btn">importa un CSV</button>.</p>
+                        <p class="costs-hint" id="costsSheetAll" hidden>Aquí salen todos los gastos del proyecto, no solo los del periodo de arriba.</p>
                         <input type="file" id="costsImportFile" accept=".csv,text/csv,text/plain" hidden>
                         <div class="costs-sheet-scroll">
                             <table class="costs-sheet" id="costsSheet">
