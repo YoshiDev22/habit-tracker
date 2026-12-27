@@ -66,14 +66,58 @@ const confirmProjectDeleteBtn = document.getElementById('confirmProjectDeleteBtn
 // Las vistas, en orden. El id es el nombre estable de cada una (last_view,
 // viewChangedHooks, setViewVisible); su posición depende de cuáles se ven, así
 // que el código fuera de este bloque compara ids, nunca posiciones.
+// El orden es el de siempre hasta que applyTabOrder() pone el de la cuenta.
 const VIEWS = [
     { id: 'calendar', tab: tabCalendar, section: document.getElementById('viewCalendar') },
     { id: 'projects', tab: tabProjects, section: document.getElementById('viewProjects') },
     // Solo con el plan Maker (costs.js la muestra): nace oculta en el HTML.
-    // Va antes de Reportes, que siempre es la última.
     { id: 'costs', tab: tabCosts, section: document.getElementById('viewCosts') },
     { id: 'reports', tab: tabReports, section: document.getElementById('viewReports') },
 ];
+
+// ----- Tab order (Configuración › Pestañas, currentUser.tab_order) -----
+
+// Every tab by its id, Finanzas too: it is a link and not a view, but it moves
+// with the rest. The HTML has them in the default order.
+const TAB_BUTTONS = {
+    calendar: tabCalendar,
+    projects: tabProjects,
+    costs: tabCosts,
+    finance: document.getElementById('tabFinance'),
+    reports: tabReports,
+};
+const DEFAULT_TAB_ORDER = Object.keys(TAB_BUTTONS);
+// The account's order as this device last saw it: only so that a reload doesn't
+// paint the default one first. The account's (currentUser) always wins.
+const TAB_ORDER_KEY = 'tab_order';
+let tabOrder = [...DEFAULT_TAB_ORDER];
+
+function isTabOrder(order) {
+    return Array.isArray(order) && [...order].sort().join() === [...DEFAULT_TAB_ORDER].sort().join();
+}
+
+function readCachedTabOrder() {
+    try {
+        const order = JSON.parse(localStorage.getItem(TAB_ORDER_KEY));
+        return isTabOrder(order) ? order : DEFAULT_TAB_ORDER;
+    } catch (error) {
+        return DEFAULT_TAB_ORDER;
+    }
+}
+
+// The track moves by the order of the DOM, so the sections move along with
+// their tabs. Whoever calls it goes on to goToView(), which places the track.
+// Returns whether anything moved.
+function applyTabOrder(order) {
+    if (!isTabOrder(order) || order.join() === tabOrder.join()) return false;
+    tabOrder = [...order];
+    VIEWS.sort((a, b) => tabOrder.indexOf(a.id) - tabOrder.indexOf(b.id));
+    tabIndicator.before(...tabOrder.map(id => TAB_BUTTONS[id]));
+    viewsTrack.append(...VIEWS.map(view => view.section));
+    return true;
+}
+
+applyTabOrder(readCachedTabOrder());
 
 // Posición de la vista activa entre las que se ven (la que mueve el track) y
 // su id. Con las tres a la vista, la posición es la de siempre: 0, 1, 2.
@@ -116,15 +160,30 @@ function goToView(target, opts = {}) {
     window.viewChangedHooks.forEach(hook => hook(currentViewId));
 }
 
-// La raya bajo la pestaña activa. Las pestañas visibles se reparten el ancho
-// por igual, y entre ellas puede haber una que no es vista (Finanzas lleva a
-// /finance), así que se cuenta por pestañas, no por vistas.
+// The line under the active tab, measured on the tab itself: with five of them
+// on a phone they no longer fit in equal parts, and the line fell short of its tab.
 function syncTabIndicator() {
-    const tabs = [...document.querySelectorAll('.tabs .tab-btn:not([hidden])')];
     const active = visibleViews()[currentViewIndex];
-    const index = active ? tabs.indexOf(active.tab) : -1;
-    tabIndicator.style.width = `${100 / Math.max(1, tabs.length)}%`;
-    tabIndicator.style.transform = `translateX(${100 * Math.max(0, index)}%)`;
+    if (!active) return;
+    tabIndicator.style.width = `${active.tab.offsetWidth}px`;
+    tabIndicator.style.transform = `translateX(${active.tab.offsetLeft}px)`;
+    // On a phone with larger text the bar scrolls: the active tab stays in sight
+    const bar = tabIndicator.parentElement;
+    bar.scrollLeft = active.tab.offsetLeft - (bar.clientWidth - active.tab.offsetWidth) / 2;
+}
+
+// A tab changes size when the app shows up after logging in, the window is
+// resized or the text size changes. The line is just put in place, without sliding.
+if ('ResizeObserver' in window) {
+    const tabResizeObserver = new ResizeObserver(() => {
+        tabIndicator.style.transition = 'none';
+        syncTabIndicator();
+        void tabIndicator.offsetWidth;
+        tabIndicator.style.transition = '';
+    });
+    Object.values(TAB_BUTTONS).forEach(tab => tabResizeObserver.observe(tab));
+} else {
+    window.addEventListener('resize', syncTabIndicator);
 }
 
 // Muestra u oculta una vista entera (su tab y su sección), p. ej. al apagar un
@@ -203,13 +262,34 @@ function writeLastView(id) {
     }
 }
 
+// Whoever logs in starts on their first tab, which is only known once the
+// account's order arrives. A reload with the session open goes back to the last one.
+let startOnFirstTab = !isAuthenticated();
+
+function applyAccountTabOrder() {
+    if (!currentUser) return;
+    const moved = applyTabOrder(currentUser.tab_order);
+    try {
+        localStorage.setItem(TAB_ORDER_KEY, JSON.stringify(tabOrder));
+    } catch (error) {
+        // Without storage, a reload just starts from the default order
+    }
+    if (moved || startOnFirstTab) goToView(startOnFirstTab ? 0 : currentViewId, { animate: false });
+    startOnFirstTab = false;
+}
+
 goToView(readLastView(), { animate: false });
+// Ahead of the hooks that wait for the network (habits.js)
+window.appDataHooks.unshift(applyAccountTabOrder);
 window.appInitHooks.push(() => goToView(currentViewId, { animate: false }));
-// Quien entre después en este dispositivo empieza por el Calendario
+// Quien entre después en este dispositivo empieza por su primera pestaña
 window.appLogoutHooks.push(() => {
+    applyTabOrder(DEFAULT_TAB_ORDER);
     goToView('calendar', { animate: false });
+    startOnFirstTab = true;
     try {
         localStorage.removeItem(LAST_VIEW_KEY);
+        localStorage.removeItem(TAB_ORDER_KEY);
     } catch (error) {
         // nada que limpiar
     }

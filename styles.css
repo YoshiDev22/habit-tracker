@@ -177,6 +177,14 @@ body {
     display: flex;
     margin-bottom: 16px;
     border-bottom: 1px solid var(--border-color);
+    /* With every tab on and larger text they don't fit a phone: the bar
+       scrolls, instead of the whole page (syncTabIndicator shows the active one) */
+    overflow: auto hidden;
+    scrollbar-width: none;
+}
+
+.tab-btn:focus-visible {
+    outline-offset: -2px;
 }
 
 /* Finanzas: una pestaña que es enlace a /finance, no una vista */
@@ -212,10 +220,10 @@ body {
 
 .tab-indicator {
     position: absolute;
-    bottom: -1px;
+    bottom: 0;
     left: 0;
     height: 2px;
-    /* Una pestaña de ancho. goToView() lo ajusta a las que se ven; esto es
+    /* El ancho de su pestaña lo pone syncTabIndicator() (projects.js); esto es
        solo el valor antes del primer pintado, con las tres. */
     width: calc(100% / 3);
     background: var(--accent);
@@ -4168,6 +4176,20 @@ body.board-wide .board-column {
 
 .config-row.dragging {
     opacity: 0.45;
+}
+
+/* Configuración › Pestañas (settings.js) */
+.tab-order-name {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 2px;
+    color: var(--text-primary);
+}
+
+.tab-order-row .config-move {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1rem;
 }
 
 /* En táctil no hay arrastre HTML5: ahí quedan las flechas */

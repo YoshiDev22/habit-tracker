@@ -65,6 +65,7 @@ habit-tracker/
 │   ├── auth.py            # Hashing, JWT (create/verify), get_current_user, lee SECRET_KEY
 │   ├── dates.py           # resolve_client_today(): el "hoy" del usuario, no el del servidor (UTC)
 │   ├── boards.py          # ensure_user_setup(): "Sin asignar" y relleno perezoso de columnas
+│   ├── tabs.py            # TABS: las pestañas en su orden por defecto, y cómo se completa uno guardado
 │   ├── ratelimit.py       # Límite de intentos en memoria (login y registro), por IP
 │   ├── modules.py         # MODULES: módulos por cuenta y sus valores por defecto (sin dependencias)
 │   ├── costing.py         # Dinero del plan maker: mano de obra, gastos, costo y margen (centavos)
@@ -226,7 +227,7 @@ Tablas en `backend/models.py`: `User`, `UserModule`, `HabitEntry`, `Habit`, `Str
 `FinTransaction`, `FinRecurring`, `FinSettings`, `FinSplit`, `FinInstallment`, `FinStatement`, `FinBudgetGroup`,
 `FinBudgetItem`, `FinPlanChoice`, `FinYieldRate`, `FinTerm`, `FinNote`, `FinLoanRow`),
 `PomodoroSession`, y las del tablero: `Board`, `BoardColumn`, `Tag`,
-`TaskTag`, `TaskChecklistItem`, `TaskComment`. Todas cuelgan de `users.id` con un `user_id`
+`TaskTag`, `TaskChecklistItem`, `TaskComment`; `UserTabOrder`, el orden de las pestañas. Todas cuelgan de `users.id` con un `user_id`
 (el dueño). **Toda query filtra por `current_user.id`**, nunca solo por el id del recurso —
 es lo único que separa los datos entre usuarios.
 
@@ -457,6 +458,10 @@ Lo que no se ve en Swagger:
   buenos y los emails repetidos no gastan intentos. `ALLOW_REGISTRATION=false` en
   `backend/.env` cierra el registro (403) sin tocar las cuentas que ya existen. Las
   pruebas vacían los contadores en cada una (`fresh_db`).
+- **Orden de las pestañas** (`backend/tabs.py`, épica 27): `user_response()` lleva `tab_order`,
+  siempre con todas, y `PUT /api/auth/me/tabs` con `{order}` lo guarda (cada una una sola vez,
+  o 422). Sin fila en `user_tab_orders` vale el orden de `TABS`, y volver a él borra la fila. Una
+  pestaña nueva solo se suma a `TABS`: `resolve()` la pone junto a la que la precede ahí.
 - **Módulos por cuenta** (`backend/modules.py`, épica 24): `habits` (activo por defecto),
   `maker` (el plan maker: gratis, pero solo para cuentas con acceso), `ai` y `finance` (los dos
   con acceso, como `maker`). Todo usuario que
@@ -954,8 +959,16 @@ con detección de eje). **Cada vista se nombra por su id**, nunca por su posici�
 `goToView('reports')`, `currentViewId === 'projects'`. `setViewVisible(id, visible)`
 oculta una vista entera (tab y sección, p. ej. al apagar un módulo) y la posición de las
 demás se corre: `currentViewIndex` es la posición entre las que se ven, solo para el track
-y el swipe. Agregar una vista implica sumarla a `VIEWS` y su HTML de tab y sección; el
-ancho de `.tab-indicator` lo pone `goToView()`.
+y el swipe. Agregar una vista implica sumarla a `VIEWS`, a `TAB_BUTTONS`, a `TABS`
+(`backend/tabs.py`) y su HTML de tab y sección; `.tab-indicator` la mide `syncTabIndicator()`
+sobre la pestaña activa.
+
+**El orden lo elige cada cuenta** (*Configuración › Pestañas*, `settings.js`).
+`applyTabOrder(order)` reordena `VIEWS` y mueve en el DOM las pestañas (Finanzas incluida, que
+es un enlace) **y** las secciones, porque el track se desplaza por el orden del DOM; quien la
+llama sigue con `goToView()`. Al entrar lo aplica `applyAccountTabOrder()` desde
+`currentUser.tab_order`. Por eso ninguna vista "es la primera" ni "la última": usar su id. La
+lista solo enseña las pestañas que se ven, y las de un módulo apagado conservan su lugar.
 
 **El alto del viewport es el de la vista activa** (`watchActiveView()`, con un
 `ResizeObserver`): las vistas están lado a lado, y sin eso la página tomaba la altura de la
@@ -1126,6 +1139,8 @@ del dispositivo), `board_selected` (último tablero abierto; se borra al cerrar 
 `costs_chart_project` (proyecto de la gráfica Costos; se borra al cerrar sesión),
 `novedades_seen` (la última versión cuyas Novedades se vieron en este dispositivo; sobrevive
 al cierre de sesión),
+`tab_order` (copia del orden de las pestañas, solo para que recargar no pinte antes el de
+siempre: manda el de la cuenta; se borra al cerrar sesión),
 `last_view` (id de la última pestaña: `projects.js` la aplica al cargar, antes del primer
 pintado, y se borra al cerrar sesión; un número de antes de la 1.17 se lee como posición), `missed_day_asked` (`<user_id>:<fecha>` del último día por
 el que se preguntó "¿Olvidaste anotar?"), `finance_tab` (la pestaña abierta de la página de Finanzas, de este dispositivo), `finance_range` (qué

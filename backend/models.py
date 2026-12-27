@@ -91,6 +91,17 @@ class UserSettings(SQLModel, table=True):
     country: str = Field(default="MX")  # ISO 3166-1 alfa-2, para Nager.Date
 
 
+class UserTabOrder(SQLModel, table=True):
+    """
+    The order an account gave to its tabs (backend/tabs.py): their ids, comma
+    separated. No row = the default order. NEW table: create_all(), no migration.
+    """
+    __tablename__ = "user_tab_orders"
+
+    user_id: int = Field(foreign_key="users.id", primary_key=True)
+    tabs: str
+
+
 class UserDay(SQLModel, table=True):
     """
     Un día que el usuario marca a mano: "libre" (no trabaja: un festivo local,
