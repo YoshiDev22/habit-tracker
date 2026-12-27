@@ -15,6 +15,7 @@ from backend.schemas import (
 )
 from backend.auth import get_current_user
 from backend.dates import resolve_client_today
+from backend.habit_time import rule_today, sync_rules
 
 router = APIRouter(tags=["pomodoro"])
 
@@ -46,6 +47,7 @@ def _session_by_key(session: Session, user_id: int, key: str) -> Optional[Pomodo
 def create_pomodoro_session(
     session_in: PomodoroSessionCreate,
     response: Response,
+    today: Optional[date_type] = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -64,7 +66,10 @@ def create_pomodoro_session(
         existing = _session_by_key(session, current_user.id, key)
         if existing:
             response.status_code = status.HTTP_200_OK
-            return PomodoroSessionResponse.model_validate(existing)
+            saved = PomodoroSessionResponse.model_validate(existing)
+            # The first try may have saved the time and failed before marking its habit
+            sync_rules(session, current_user, {saved.session_date}, rule_today(session, current_user, today))
+            return saved
 
     if session_in.duration_seconds <= 0 or session_in.duration_seconds > 86400:
         raise HTTPException(
@@ -165,8 +170,10 @@ def create_pomodoro_session(
         response.status_code = status.HTTP_200_OK
         return PomodoroSessionResponse.model_validate(existing)
     session.refresh(new_session)
+    saved = PomodoroSessionResponse.model_validate(new_session)
+    sync_rules(session, current_user, {saved.session_date}, rule_today(session, current_user, today))
 
-    return PomodoroSessionResponse.model_validate(new_session)
+    return saved
 
 
 @router.get("", response_model=PomodoroSessionListResponse)
@@ -274,6 +281,7 @@ def get_pomodoro_stats(
 def update_pomodoro_session(
     session_id: int,
     session_in: PomodoroSessionUpdate,
+    today: Optional[date_type] = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -296,6 +304,7 @@ def update_pomodoro_session(
         )
 
     update_data = session_in.model_dump(exclude_unset=True)
+    days = {pomodoro_session.session_date}
 
     if update_data.get("task_id") is not None:
         task = session.exec(
@@ -345,13 +354,18 @@ def update_pomodoro_session(
     session.add(pomodoro_session)
     session.commit()
     session.refresh(pomodoro_session)
+    saved = PomodoroSessionResponse.model_validate(pomodoro_session)
+    # The day it was on and the one it is on now
+    sync_rules(session, current_user, days | {saved.session_date}, rule_today(session, current_user, today),
+               can_unmark=True)
 
-    return PomodoroSessionResponse.model_validate(pomodoro_session)
+    return saved
 
 
 @router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_pomodoro_session(
     session_id: int,
+    today: Optional[date_type] = None,
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -369,5 +383,7 @@ def delete_pomodoro_session(
             detail="Sesión no encontrada"
         )
 
+    day = pomodoro_session.session_date
     session.delete(pomodoro_session)
     session.commit()
+    sync_rules(session, current_user, {day}, rule_today(session, current_user, today), can_unmark=True)

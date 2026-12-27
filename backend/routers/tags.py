@@ -9,6 +9,7 @@ from backend.schemas import (
     TagCreate, TagUpdate, TagResponse, TagListResponse, TagSummary, TagSummaryListResponse,
 )
 from backend.auth import get_current_user
+from backend.habit_time import forget_source
 
 router = APIRouter(tags=["tags"])
 
@@ -191,12 +192,14 @@ def delete_tag(
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
-    """Borra una etiqueta y la quita de sus tareas. Las tareas y su tiempo no se tocan."""
+    """Borra una etiqueta y la quita de sus tareas. Las tareas y su tiempo no se tocan.
+    Un hábito que se marcaba por tiempo deja de contarla."""
     tag = _get_owned_tag(session, current_user.id, tag_id)
 
     for link in session.exec(
         select(TaskTag).where(TaskTag.user_id == current_user.id, TaskTag.tag_id == tag.id)
     ).all():
         session.delete(link)
+    forget_source(session, current_user.id, tag_id=tag.id)
     session.delete(tag)
     session.commit()

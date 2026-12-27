@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from backend.database import get_session
-from backend.models import User, HabitEntry, Habit, HabitNote, StreakPause, utc_now_naive
+from backend.models import User, HabitEntry, Habit, HabitNote, Project, StreakPause, Tag, utc_now_naive
 from backend.schemas import (
     MAX_HABITS_PER_DAY,
     HabitEntryCreate,
@@ -33,10 +33,18 @@ from backend.schemas import (
     HabitNoteResponse,
     HabitNoteListResponse,
     MAX_HABIT_NOTES_RANGE_DAYS,
+    HabitTimeRuleUpdate,
+    HabitTimeRuleResponse,
+    HabitTimeRuleListResponse,
+    HabitTimeProgressResponse,
 )
 from backend.auth import get_current_user
 from backend.dates import resolve_client_today
 from backend.days import holiday_rest_days
+from backend.habit_time import (
+    forget_marks, progress as time_progress, record_manual, remove_rule, rule_today, rules as time_rules, set_rule,
+    sync_rules,
+)
 
 router = APIRouter(tags=["habits"])
 
@@ -118,6 +126,7 @@ def delete_habit(
         if entry.habits_data and habit_key in entry.habits_data:
             entry.habits_data = {k: v for k, v in entry.habits_data.items() if k != habit_key}
             session.add(entry)
+    forget_marks(session, current_user.id, habit_key)
     
     session.commit()
     
@@ -144,6 +153,12 @@ def save_habits(
         )
     ).first()
     
+    # A rule leaves alone what the user unmarked here (backend/habit_time.py)
+    before = (existing_entry.habits_data or {}) if existing_entry else {}
+    for key in {*before, *habits_dict}:
+        record_manual(session, current_user.id, key, habit_entry.date,
+                      done=bool(habits_dict.get(key)), was_done=bool(before.get(key)))
+
     if existing_entry:
         # Actualizar existente
         existing_entry.habits_data = habits_dict
@@ -195,6 +210,7 @@ def mark_habit(
         )
     ).first()
     data = dict(entry.habits_data or {}) if entry else {}
+    was_done = bool(data.get(mark.habit_key))
     if mark.done:
         data[mark.habit_key] = True
     else:
@@ -204,6 +220,8 @@ def mark_habit(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Un día admite como máximo {MAX_HABITS_PER_DAY} hábitos"
         )
+    # A rule leaves alone what the user unmarked by hand (backend/habit_time.py)
+    record_manual(session, current_user.id, mark.habit_key, entry_date, done=mark.done, was_done=was_done)
 
     if entry:
         # Reasignar el dict completo: mutarlo in-place no lo detecta SQLAlchemy
@@ -759,7 +777,83 @@ def delete_habit_definition(
             detail="Hábito no encontrado"
         )
 
+    remove_rule(session, current_user.id, habit.id)
     session.delete(habit)
+    session.commit()
+
+
+# ==================== Habits marked by time (1.35) ====================
+
+def _own_habit(session: Session, user_id: int, habit_id: int) -> Habit:
+    habit = session.exec(select(Habit).where(Habit.id == habit_id, Habit.user_id == user_id)).first()
+    if not habit:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hábito no encontrado")
+    return habit
+
+
+@router.get("/time-rules", response_model=HabitTimeRuleListResponse)
+def get_time_rules(
+    today: Optional[date_type] = None,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """The habits that mark themselves by time, with the minimum of today."""
+    return HabitTimeRuleListResponse(
+        rules=time_rules(session, current_user.id, rule_today(session, current_user, today)))
+
+
+@router.get("/time-progress", response_model=HabitTimeProgressResponse)
+def get_time_progress(
+    date_from: date_type,
+    date_to: date_type,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """How much time each habit with a rule has per day, and which days the rule
+    marked. The calendar asks for it by month."""
+    if date_from > date_to:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="date_from no puede ser posterior a date_to")
+    if (date_to - date_from).days + 1 > MAX_HABIT_NOTES_RANGE_DAYS:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail=f"El rango no puede pasar de {MAX_HABIT_NOTES_RANGE_DAYS} días")
+    return HabitTimeProgressResponse(days=time_progress(session, current_user.id, date_from, date_to))
+
+
+@router.put("/definitions/{habit_id}/time-rule", response_model=HabitTimeRuleResponse)
+def put_time_rule(
+    habit_id: int,
+    body: HabitTimeRuleUpdate,
+    today: Optional[date_type] = None,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Creates or changes the rule of a habit. It counts from today: past days keep their
+    marks and the minimum they had. If today already reached the minimum, it is marked.
+    """
+    habit = _own_habit(session, current_user.id, habit_id)
+    for model, ids, missing in ((Project, set(body.project_ids), "Proyecto no encontrado"),
+                                (Tag, set(body.tag_ids), "Etiqueta no encontrada")):
+        found = session.exec(select(model.id).where(model.user_id == current_user.id, model.id.in_(ids))).all()
+        if len(found) != len(ids):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=missing)
+    day = rule_today(session, current_user, today)
+    set_rule(session, current_user.id, habit.id, body.minutes, set(body.project_ids), set(body.tag_ids), day)
+    session.commit()
+    sync_rules(session, current_user, {day}, day)
+    return next(r for r in time_rules(session, current_user.id, day) if r["habit_id"] == habit_id)
+
+
+@router.delete("/definitions/{habit_id}/time-rule", status_code=status.HTTP_204_NO_CONTENT)
+def delete_time_rule(
+    habit_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
+):
+    """Removes the rule. The days it marked stay marked."""
+    habit = _own_habit(session, current_user.id, habit_id)
+    remove_rule(session, current_user.id, habit.id)
     session.commit()
 
 

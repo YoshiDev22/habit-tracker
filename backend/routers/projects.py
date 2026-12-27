@@ -21,6 +21,7 @@ from backend.schemas import (
 )
 from backend.auth import get_current_user
 from backend.boards import ensure_user_setup, unassigned_project_id
+from backend.habit_time import forget_source, rule_today, sync_rules
 from backend.costing import costs_cents_by_project, estimates_for_tasks, finance_response, finance_row
 from backend.routers.auth import require_module, user_modules
 
@@ -459,6 +460,7 @@ def update_project(
             detail=f"'{project.name}' es el proyecto de las tareas sin proyecto: no se renombra ni se archiva"
         )
 
+    moves_time = "parent_id" in update_data and update_data["parent_id"] != project.parent_id
     if "parent_id" in update_data:
         _set_group(session, current_user.id, project, update_data.pop("parent_id"))
 
@@ -467,6 +469,10 @@ def update_project(
 
     session.add(project)
     session.commit()
+    if moves_time:
+        # Its time now counts for the group: it can complete a habit today
+        day = rule_today(session, current_user, None)
+        sync_rules(session, current_user, {day}, day)
     session.refresh(project)
 
     return ProjectResponse.model_validate(project)
@@ -545,6 +551,7 @@ def delete_project(
         select(ProjectCost).where(ProjectCost.project_id == project_id, ProjectCost.user_id == current_user.id)
     ).all():
         session.delete(cost)
+    forget_source(session, current_user.id, project_id=project_id)
 
     session.delete(project)
     session.commit()

@@ -326,6 +326,52 @@ class HabitNoteListResponse(SQLModel):
     notes: List[HabitNoteResponse]
 
 
+# Habits marked by time (backend/habit_time.py)
+MAX_RULE_MINUTES = 1440
+MAX_RULE_SOURCES = 50
+
+
+class HabitTimeRuleUpdate(SQLModel):
+    """The rule of a habit: the minutes a day must reach and where they come from. The
+    lists replace the ones it had; between the two, at least one source."""
+    minutes: int = Field(ge=1, le=MAX_RULE_MINUTES)
+    project_ids: List[int] = Field(default=[], max_length=MAX_RULE_SOURCES)
+    tag_ids: List[int] = Field(default=[], max_length=MAX_RULE_SOURCES)
+
+    @model_validator(mode="after")
+    def needs_a_source(self):
+        if not self.project_ids and not self.tag_ids:
+            raise ValueError("Elige al menos un proyecto, grupo o etiqueta")
+        return self
+
+
+class HabitTimeRuleResponse(SQLModel):
+    habit_id: int
+    habit_key: str
+    minutes: int
+    since: date_type
+    project_ids: List[int]
+    tag_ids: List[int]
+
+
+class HabitTimeRuleListResponse(SQLModel):
+    rules: List[HabitTimeRuleResponse]
+
+
+class HabitTimeDay(SQLModel):
+    """A habit with a rule on one day. `minutes` is the minimum of that day; null, with
+    `seconds`, when the rule no longer exists but it did mark the day."""
+    date: date_type
+    habit_key: str
+    seconds: Optional[int] = None
+    minutes: Optional[int] = None
+    state: Optional[str] = None      # auto: the rule marked it | off: unmarked by hand
+
+
+class HabitTimeProgressResponse(SQLModel):
+    days: List[HabitTimeDay]
+
+
 class HabitExportResponse(SQLModel):
     """Una fila por día y hábito del rango (fechas LOCALES, hasta hoy). Los
     hábitos: los activos y los ocultos con algún registro en el rango, en orden
