@@ -19,6 +19,8 @@ from sqlmodel import Session, SQLModel
 from backend.models import User, utc_now_naive
 
 USER_HIDDEN = {"hashed_password", "token_version"}
+# The same reason in the other tables: the hash of an assistant's key is only for checking it
+TABLE_HIDDEN = {"api_keys": {"key_hash"}}
 
 # La versión que corre, leída una vez como en main.py (importar main desde un
 # router sería circular)
@@ -48,7 +50,9 @@ def export_user(session: Session, user: User) -> Dict[str, Any]:
         # execute() y no exec(): con una tabla (no un modelo), exec() da solo la primera columna
         rows = session.execute(sa_select(table).where(table.c.user_id == user.id)
                                 .order_by(*table.primary_key.columns)).mappings().all()
-        tables[table.name] = [{key: _plain(value) for key, value in row.items()} for row in rows]
+        hidden = TABLE_HIDDEN.get(table.name, set())
+        tables[table.name] = [{key: _plain(value) for key, value in row.items() if key not in hidden}
+                              for row in rows]
     return {
         "app": "Habit Tracker",
         "version": APP_VERSION,

@@ -129,6 +129,10 @@ const MODULE_STATUS = {
         on: 'IA encendida: propondrá los pasos y el tip de tus próximos reportes. En uno ya guardado, usa «Pedir sugerencias a la IA».',
         off: 'IA apagada: todo el texto de los reportes sale de reglas fijas.',
     },
+    assistants: {
+        on: 'Asistentes encendido. Crea una clave en Configuración › Asistentes.',
+        off: 'Asistentes apagado: ninguna clave responde. Tus claves se guardan y vuelven al encenderlo.',
+    },
     habits: {
         on: 'Hábitos encendido: vuelve la pestaña Calendario.',
         off: 'Hábitos apagado: tus registros se guardan y vuelven al encenderlo.',

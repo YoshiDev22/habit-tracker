@@ -63,6 +63,26 @@ class UserModule(SQLModel, table=True):
     allowed: Optional[bool] = Field(default=None)
 
 
+class ApiKey(SQLModel, table=True):
+    """
+    The key of one AI assistant (backend/api_keys.py): it opens /mcp, read only, and nothing
+    else. Of the key itself only its SHA-256 and its visible start, to recognize it. A NEW
+    table: create_all() creates it, without a migration.
+    """
+    __tablename__ = "api_keys"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    name: str                                      # the assistant's, chosen by the user
+    key_hash: str = Field(unique=True, index=True)  # never leaves the server (data_export.py)
+    key_start: str
+    permissions: List[str] = Field(default=[], sa_type=JSON)   # api_keys.PERMISSIONS
+    created_at: datetime = Field(default_factory=lambda: utc_now_naive())
+    expires_at: datetime
+    last_used_at: Optional[datetime] = Field(default=None)
+    revoked_at: Optional[datetime] = Field(default=None)
+
+
 class HabitEntry(SQLModel, table=True):
     """Modelo de Entrada de Hábito (día específico) — se mantiene sin cambios"""
     __tablename__ = "habit_entries"

@@ -571,7 +571,7 @@
                         <input type="password" id="passwordRepeat" autocomplete="new-password" minlength="6" maxlength="128" required>
                     </div>
                     <label class="account-check"><input type="checkbox" id="passwordLogoutOthers" checked>
-                        Cerrar sesión en mis otros dispositivos</label>
+                        <span>Cerrar sesión en mis otros dispositivos<span data-assistants-only hidden> y revocar las claves de mis asistentes</span></span></label>
                     <div id="passwordError" class="form-error hidden" role="alert"></div>
                     <p class="account-status" id="passwordStatus" role="status"></p>
                     <button type="submit" class="submit-btn">Cambiar contraseña</button>
@@ -583,7 +583,7 @@
                 <div class="account-form">
                     <p class="module-hint">Un archivo con todo lo que esta app guarda de tu cuenta: tus datos personales,
                         hábitos y notas, tableros y tareas, tu tiempo, tus costos, tus reportes, los problemas que
-                        reportaste y los eventos de seguridad de tu cuenta. Va en formato JSON, que se abre con cualquier
+                        reportaste, los eventos de seguridad de tu cuenta y las claves de tus asistentes (sin la clave en sí). Va en formato JSON, que se abre con cualquier
                         editor de texto. Tu contraseña no va: solo se guarda cifrada.</p>
                     <div id="exportError" class="form-error hidden" role="alert"></div>
                     <p class="account-status" id="exportStatus" role="status"></p>
@@ -693,6 +693,10 @@
                     </button>
                     <button type="button" class="settings-item" data-open="modules">
                         <span class="settings-item-text"><strong>Módulos</strong><small>Qué partes de la app usas</small></span>
+                        <span class="settings-item-go" aria-hidden="true">›</span>
+                    </button>
+                    <button type="button" class="settings-item" data-open="assistants" data-assistants-only hidden>
+                        <span class="settings-item-text"><strong>Asistentes</strong><small>Qué IA puede leer tu cuenta y con qué clave</small></span>
                         <span class="settings-item-go" aria-hidden="true">›</span>
                     </button>
                     <button type="button" class="settings-item" data-open="pomodoro">
@@ -857,6 +861,14 @@
                         <span class="module-hint">Tus gastos, ingresos y fijos del día a día, por cuenta y categoría. Si lo apagas, tus movimientos se guardan y vuelven al encenderlo.</span>
                     </span>
                 </label>
+                <!-- Only with access (scripts/grant_module.py --module assistants) -->
+                <label class="module-option" id="moduleAssistantsOption" hidden>
+                    <input type="checkbox" id="moduleAssistants" data-module="assistants">
+                    <span class="module-text">
+                        <span class="module-name">Asistentes</span>
+                        <span class="module-hint">Un asistente de IA, como Claude Code, puede leer tu cuenta con una clave que tú le das. Si lo apagas, ninguna clave responde.</span>
+                    </span>
+                </label>
                 <!-- Solo para las cuentas con acceso (scripts/grant_module.py --module ai) -->
                 <label class="module-option" id="moduleAiOption" hidden>
                     <input type="checkbox" id="moduleAi" data-module="ai">
@@ -875,6 +887,93 @@
                 <p id="moduleStatus" class="module-status" role="status" hidden></p>
                 <div id="moduleError" class="form-error hidden"></div>
             </div>
+                    </div>
+                </section>
+
+                <!-- The keys of the AI assistants (assistants.js): the list, the form and the new
+                     key, one at a time -->
+                <section class="settings-page" data-section="assistants" data-title="Asistentes" data-assistants-only hidden>
+                    <div class="settings-body">
+                        <div id="assistantsListView">
+                            <p class="config-hint">Cada asistente de IA lee tu cuenta con su propia clave. <strong>Solo puede leer:</strong> no crea, cambia ni borra nada, y nunca ve Finanzas, Costos, tu correo ni tu nombre.</p>
+                            <ul class="assistants-list" id="assistantsList"></ul>
+                            <p class="empty-state" id="assistantsEmpty" hidden>Ningún asistente puede leer tu cuenta.</p>
+                            <div id="assistantsError" class="form-error hidden" role="alert"></div>
+                            <button type="button" class="submit-btn" id="assistantNew">Nueva clave</button>
+                            <p class="module-hint" id="assistantsFull" hidden>Llegaste al máximo de claves activas. Revoca una para crear otra.</p>
+                        </div>
+
+                        <form id="assistantForm" class="auth-form" novalidate hidden>
+                            <div class="form-group">
+                                <label for="assistantName">Asistente</label>
+                                <input type="text" id="assistantName" maxlength="60" autocomplete="off" placeholder="Ej: Claude Code">
+                            </div>
+                            <fieldset class="assistant-permissions">
+                                <legend>Qué puede leer</legend>
+                                <label class="module-option">
+                                    <input type="checkbox" name="permission" value="tasks">
+                                    <span class="module-text">
+                                        <span class="module-name">Tareas</span>
+                                        <span class="module-hint">Tus proyectos y tareas, con sus notas, checklist y etiquetas. No los comentarios.</span>
+                                    </span>
+                                </label>
+                                <label class="module-option">
+                                    <input type="checkbox" name="permission" value="time">
+                                    <span class="module-text">
+                                        <span class="module-name">Tiempo</span>
+                                        <span class="module-hint">Cada registro de enfoque, con su hora, su nota, su proyecto y su tarea.</span>
+                                    </span>
+                                </label>
+                                <label class="module-option" id="assistantHabits">
+                                    <input type="checkbox" name="permission" value="habits">
+                                    <span class="module-text">
+                                        <span class="module-name">Hábitos</span>
+                                        <span class="module-hint">Qué hábitos sigues, qué días los hiciste y tus rachas. No sus notas.</span>
+                                    </span>
+                                </label>
+                                <label class="module-option">
+                                    <input type="checkbox" name="permission" value="metrics">
+                                    <span class="module-text">
+                                        <span class="module-name">Métricas</span>
+                                        <span class="module-hint">Los totales de tus reportes: horas, horario, proyectos y las tareas con más tiempo.</span>
+                                    </span>
+                                </label>
+                            </fieldset>
+                            <div class="form-group">
+                                <label for="assistantDays">Vence en</label>
+                                <select id="assistantDays">
+                                    <option value="30">30 días</option>
+                                    <option value="90" selected>90 días</option>
+                                    <option value="365">1 año</option>
+                                </select>
+                            </div>
+                            <p class="module-hint">Lo que lea llega a la empresa de ese asistente. Y un texto pegado en una tarea o una nota puede intentar darle órdenes: ten cuidado si ese asistente también tiene tu correo o un navegador.</p>
+                            <div id="assistantFormError" class="form-error hidden" role="alert"></div>
+                            <div class="account-choices">
+                                <button type="submit" class="submit-btn" id="assistantSubmit">Crear clave</button>
+                                <button type="button" class="submit-btn btn-neutral" id="assistantCancel">Cancelar</button>
+                            </div>
+                        </form>
+
+                        <div id="assistantCreated" hidden>
+                            <p class="config-hint">La clave de <strong id="assistantCreatedName"></strong> está lista. <strong>Cópiala ahora:</strong> no se vuelve a mostrar. Quien la tenga puede leer lo que elegiste.</p>
+                            <div class="assistant-copy">
+                                <span class="settings-group-title">Clave</span>
+                                <code id="assistantKey"></code>
+                                <button type="button" class="submit-btn" data-copy="assistantKey">Copiar clave</button>
+                            </div>
+                            <div class="assistant-copy">
+                                <span class="settings-group-title">Dirección del servidor MCP</span>
+                                <code id="assistantAddress"></code>
+                                <button type="button" class="submit-btn btn-neutral" data-copy="assistantAddress">Copiar dirección</button>
+                            </div>
+                            <div class="assistant-copy">
+                                <span class="settings-group-title">En Claude Code, pega esto en la terminal</span>
+                                <code id="assistantCommand"></code>
+                                <button type="button" class="submit-btn btn-neutral" data-copy="assistantCommand">Copiar comando</button>
+                            </div>
+                            <button type="button" class="submit-btn btn-neutral" id="assistantDone">Listo</button>
+                        </div>
                     </div>
                 </section>
 
@@ -1509,5 +1608,6 @@
     <script src="costs-recurring.js"></script>
     <script src="finance.js"></script>
     <script src="novedades.js"></script>
+    <script src="assistants.js"></script>
 </body>
 </html>

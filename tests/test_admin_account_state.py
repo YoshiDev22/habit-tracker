@@ -55,6 +55,17 @@ def test_deactivating_logs_out_at_once_and_keeps_the_data(admin, api):
     assert accounts[me["id"]]["active"] is True
 
 
+def test_deactivating_revokes_the_keys_of_its_assistants(admin, api):
+    from test_assistants import KEYS, assistants_on, new_key
+    assistants_on(api.login("asistente@test.com"), "asistente@test.com")
+    new_key(api)
+    me = api.call("GET", "/api/auth/me", expect=200)[1]
+    send(admin, "PUT", f"/api/accounts/{me['id']}/active", {"active": False})
+    send(admin, "PUT", f"/api/accounts/{me['id']}/active", {"active": True})
+    api.login("asistente@test.com")
+    assert [k["state"] for k in api.call("GET", KEYS, expect=200)[1]["keys"]] == ["revoked"]
+
+
 def test_cancel_a_scheduled_deletion(admin, api):
     api.login("se-iba@test.com")
     me = api.call("GET", "/api/auth/me", expect=200)[1]

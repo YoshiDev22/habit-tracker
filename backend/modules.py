@@ -24,11 +24,15 @@ MODULES = {
     # Finanzas personales (épica 37, docs/specs/finanzas.md): gastos, ingresos y
     # fijos del día a día. Con acceso, como maker, y apagado hasta encenderlo.
     "finance": {"enabled": False, "allowed": False},
+    # Assistants (BACKLOG 55): keys for AI assistants to read the account through /mcp. With
+    # access, like maker, and off until turned on: off, no key answers.
+    "assistants": {"enabled": False, "allowed": False},
 }
 
 # "Ya tienes acceso …": con su contracción (al, a la). El panel manda ese aviso al dar
 # el acceso, y la campana lo reconoce por su título (access_module)
-MODULE_ACCESS = {"maker": "al plan Maker", "ai": "a la IA de los reportes", "finance": "a Finanzas"}
+MODULE_ACCESS = {"maker": "al plan Maker", "ai": "a la IA de los reportes", "finance": "a Finanzas",
+                 "assistants": "a los asistentes"}
 
 
 def access_title(module):

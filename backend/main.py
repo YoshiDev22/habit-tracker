@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 from backend import novedades, privacy
 from backend.database import create_db_and_tables, check_pending_migrations
-from backend.routers import auth, habits, projects, tasks, pomodoro, boards, tags, costs, days, metrics, reports, notices, feedback, finance, finance_budget
+from backend.routers import assistants, auth, habits, projects, tasks, pomodoro, boards, tags, costs, days, metrics, reports, notices, feedback, finance, finance_budget, mcp
 
 # Rutas de los archivos frontend (directorio raíz del proyecto)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,6 +63,9 @@ app.include_router(notices.router, prefix="/api/notices")
 app.include_router(feedback.router, prefix="/api/feedback")
 app.include_router(finance_budget.router, prefix="/api/finance/budget")
 app.include_router(finance.router, prefix="/api/finance")
+app.include_router(assistants.router, prefix="/api/assistants")
+# For AI assistants, with their own keys: outside /api on purpose, which only takes the session
+app.include_router(mcp.router)
 
 
 def get_frontend_path(filename: str = "index.html") -> str:
@@ -130,6 +133,12 @@ def script_js():
 def habits_js():
     """Serve habits.js"""
     return frontend_file("habits.js")
+
+
+@app.get("/assistants.js")
+def assistants_js():
+    """Serve assistants.js"""
+    return frontend_file("assistants.js")
 
 
 @app.get("/projects.js")

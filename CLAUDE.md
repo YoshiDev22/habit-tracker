@@ -67,6 +67,8 @@ habit-tracker/
 │   ├── boards.py          # ensure_user_setup(): "Sin asignar" y relleno perezoso de columnas
 │   ├── ratelimit.py       # Límite de intentos en memoria (login y registro), por IP
 │   ├── modules.py         # MODULES: módulos por cuenta y sus valores por defecto (sin dependencias)
+│   ├── api_keys.py        # Claves de los asistentes de IA: hash, permisos, vencimiento y revocar
+│   ├── assistant_tools.py # Lo que un asistente puede leer por /mcp, por permiso
 │   ├── costing.py         # Dinero del plan maker: mano de obra, gastos, costo y margen (centavos)
 │   ├── recurring_costs.py # Gastos repartidos (filas por proyecto) y recurrentes (sus cobros)
 │   ├── series.py          # La regla de la serie de cobros y el periodo (mes o quincena), sin base
@@ -109,6 +111,8 @@ habit-tracker/
 │       ├── days.py        # /api/days/*       (huso, país, festivos y días marcados)
 │       ├── metrics.py     # /api/metrics      (las cifras de un periodo)
 │       ├── reports.py     # /api/reports      (reportes guardados)
+│       ├── assistants.py  # /api/assistants/keys (crear, ver y revocar claves; con la sesión)
+│       ├── mcp.py         # /mcp              (los asistentes, con su clave; solo lectura)
 │       ├── feedback.py    # /api/feedback     (Reportar un problema; solo guarda)
 │       └── pomodoro.py    # /api/pomodoro/*
 ├── docs/
@@ -156,6 +160,7 @@ habit-tracker/
 ├── workdays.js            # Configuración › Días y horario: festivos y huso; festivos del calendario (🎉)
 ├── settings.js            # ⚙️ Configuración: menú y páginas que se deslizan, pomodoro
 ├── saved-reports.js       # Reportes guardados: botón por periodo, lista, vista e impresión a PDF
+├── assistants.js          # Configuración › Asistentes: las claves de los asistentes de IA
 ├── account.js             # Mi perfil: su menú, Cambiar contraseña y Borrar mi cuenta
 ├── feedback.js            # Mi perfil › Reportar un problema, y los errores de la sesión
 ├── drilldown.js           # createDrillDown(): el menú de desglose de todo menú de opciones
@@ -221,7 +226,7 @@ Documentación interactiva: `/api/docs` (Swagger) y `/api/redoc`. **No** están 
 
 ## Modelo de datos
 
-Tablas en `backend/models.py`: `User`, `UserModule`, `HabitEntry`, `Habit`, `StreakPause`, `Project`,
+Tablas en `backend/models.py`: `User`, `UserModule`, `ApiKey`, `HabitEntry`, `Habit`, `StreakPause`, `Project`,
 `ProjectFinance`, `CostCategory`, `ProjectCost`, `Task`, las de Finanzas (`FinAccount`, `FinCategory`,
 `FinTransaction`, `FinRecurring`, `FinSettings`, `FinSplit`, `FinInstallment`, `FinStatement`, `FinBudgetGroup`,
 `FinBudgetItem`, `FinPlanChoice`, `FinYieldRate`, `FinTerm`, `FinNote`, `FinLoanRow`),
@@ -458,8 +463,8 @@ Lo que no se ve en Swagger:
   `backend/.env` cierra el registro (403) sin tocar las cuentas que ya existen. Las
   pruebas vacían los contadores en cada una (`fresh_db`).
 - **Módulos por cuenta** (`backend/modules.py`, épica 24): `habits` (activo por defecto),
-  `maker` (el plan maker: gratis, pero solo para cuentas con acceso), `ai` y `finance` (los dos
-  con acceso, como `maker`). Todo usuario que
+  `maker` (el plan maker: gratis, pero solo para cuentas con acceso), `ai`, `finance` y
+  `assistants` (los tres con acceso, como `maker`). Todo usuario que
   devuelve la API pasa por `user_response()` (`routers/auth.py`) y lleva
   `modules: {nombre: {enabled, allowed}}`. `PUT /api/auth/me/modules/{módulo}` con
   `{enabled}` lo enciende o apaga: 403 si la cuenta no tiene acceso, 404 si no existe.
@@ -468,6 +473,28 @@ Lo que no se ve en Swagger:
   datos**: es preferencia de pantalla. El acceso sí es seguridad, y los endpoints propios
   de un módulo con acceso (los de costeo, desde la Fase 2) tienen que comprobarlo en el
   servidor, no solo ocultar su UI.
+- **Asistentes de IA** (BACKLOG 55, fase 1: solo lectura): `POST /mcp`, fuera de `/api`, habla el
+  Model Context Protocol (JSON-RPC a mano en `routers/mcp.py`, sin librería) con una **clave por
+  asistente** (`api_keys`, `backend/api_keys.py`). Son dos puertas que no se mezclan: `/mcp` no
+  acepta el JWT y la API no acepta la clave.
+  - **La clave se ve una vez**, al crearla (`POST /api/assistants/keys`); se guarda su SHA-256 y su
+    principio. El hash no sale en la descarga de datos (`TABLE_HIDDEN` en `data_export.py`: una
+    columna nueva así va ahí). Solo por `Authorization: Bearer`, nunca en la URL.
+  - **Deja de valer** al revocarla, al vencer (30, 90 o 365 días), con el módulo `assistants`
+    apagado, con la cuenta desactivada o por borrarse, y al cerrar las otras sesiones
+    (`revoke_all()`, junto a cada `token_version + 1`). Las que ya no valen se ven 30 días más.
+  - **Permisos** `tasks`, `time`, `habits`, `metrics`, cada uno con sus funciones en
+    `backend/assistant_tools.py`. Una función nueva devuelve lo mínimo, filtra por el usuario de la
+    clave y entra en `test_nothing_of_money_nor_of_the_account` (**nunca** Finanzas, Costos, correo
+    ni nombre). Lo que devuelve va en `envelope()`, que lo marca como dato: los títulos y notas
+    pueden traer instrucciones escondidas. No hay `?today=`: "hoy" sale del huso de la cuenta.
+  - **Dos épocas del protocolo**: la revisión `2026-07-28` (versión en cada petición, cabeceras
+    que deben coincidir con el cuerpo) y las de `initialize` (`2025-11-25`, `2025-06-18`), que es
+    lo que hoy manda Claude Code. Sin sesiones ni GET (405), y cualquier `Origin` es 403: ninguna
+    página web tiene nada que hacer ahí.
+  - Límites en `ratelimit.py`: 60 peticiones por minuto por clave y 20 claves malas cada 15 min
+    por IP (una clave buena pasa siempre: muchos asistentes comparten la IP de su proveedor).
+    Eventos `key_invalid`, `key_revoked` y `key_limit`.
 - **Reportar un problema** (1.27, épica 32): `POST /api/feedback` guarda un texto (10 a 2000)
   y, si el usuario lo deja encendido, detalles técnicos con **lista cerrada** de campos
   (`FEEDBACK_DETAIL_FIELDS` en `schemas.py`: versión, pestaña, pantalla, navegador y hasta 10
@@ -809,7 +836,7 @@ Lo que no se ve en Swagger:
 
 ## Arquitectura del frontend
 
-Sin build step, sin módulos ES. `index.html` carga los diecinueve scripts en orden y **el
+Sin build step, sin módulos ES. `index.html` carga los veinte scripts en orden y **el
 orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `finance-icons.js` y los `finance-*.js`, con `finance-accounts.js` después de
 `finance-settings.js`):
 
@@ -833,6 +860,7 @@ orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `fin
 <script src="costs-recurring.js"></script> <!-- reparto y recurrentes: usa costsState y loadCostRows de costs.js -->
 <script src="finance.js"></script>     <!-- la pestaña Finanzas (enlace a /finance): usa syncTabIndicator de projects.js -->
 <script src="novedades.js"></script>    <!-- Novedades: usa el() de reports.js y la página news de Mi perfil -->
+<script src="assistants.js"></script>   <!-- Configuración › Asistentes: usa settings.js y copyText de reports.js -->
 ```
 
 Todo corre en el scope global compartido. Cuidado con colisiones de nombres entre archivos.
@@ -908,7 +936,7 @@ cuerpo en `.setup-scroll` (que necesita `min-height: 0` para poder encoger) y el
 `.setup-footer`, para que "Guardar Hábitos" no se vaya con el scroll. Su cuerpo es un menú
 (`#settingsMenu`, una fila por categoría con `data-open`) y una página por categoría
 (`<section class="settings-page" data-section="…">`: `habits`, `days` —descanso,
-vacaciones, festivos y huso, en grupos—, `modules`, `pomodoro`, `accessibility`), que se
+vacaciones, festivos y huso, en grupos—, `modules`, `assistants`, `pomodoro`, `accessibility`), que se
 muestra con la clase `.active` y entra deslizándose; ‹ (`#settingsBack`) o Escape vuelven al menú. `hidden`
 queda para el módulo Hábitos apagado: la fila y la página de Hábitos, el grupo de días de
 descanso y las frases de las ayudas que hablan de la racha llevan `data-habits-only`
@@ -1510,7 +1538,7 @@ versión que tenga `user_modules`: `python3 scripts/grant_module.py --email … 
 (`--revoke` lo quita, `--list` muestra quién lo tiene). Quitarlo apaga el módulo sin
 olvidar lo que el usuario había elegido. La IA de los reportes, igual con `--module ai`, y
 además el bloque `AI_*` en `backend/.env` del VPS (reiniciar el servicio para que lo lea).
-Finanzas, igual con `--module finance`.
+Finanzas, igual con `--module finance`, y los asistentes con `--module assistants`.
 
 ## Referencias privadas
 
