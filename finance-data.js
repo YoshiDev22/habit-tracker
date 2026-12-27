@@ -339,6 +339,25 @@ async function finExport(all) {
 document.getElementById('finExportAll').addEventListener('click', () => finExport(true));
 document.getElementById('finExportPeriod').addEventListener('click', () => finExport(false));
 
+// The debts, all of them: what is left of each one and its payments (finance-debts.js)
+async function finExportDebts() {
+    const errorEl = document.getElementById('finDataError');
+    errorEl.classList.add('hidden');
+    try {
+        const [{ accounts }, always] = await Promise.all([apiFetch('/api/finance/accounts'),
+            apiFetch('/api/finance/summary?all=true')]);
+        const debts = accounts.filter(a => a.kind === 'credit' || a.kind === 'loan');
+        if (!debts.length) return showError(errorEl, 'No tienes tarjetas de crédito ni préstamos que exportar.');
+        const { transactions } = await apiFetch(
+            `/api/finance/transactions?date_from=${always.date_from}&date_to=${always.date_to}`);
+        finDownloadCsv('deudas.csv', finDebtExportLines(debts, transactions, always.date_to));
+    } catch (error) {
+        showError(errorEl, error.message || 'No se pudo exportar.');
+    }
+}
+
+document.getElementById('finExportDebts').addEventListener('click', finExportDebts);
+
 // ---------- Importar: leer ----------
 
 const FIN_DATA_ALIASES = {

@@ -631,7 +631,9 @@ Lo que no se ve en Swagger:
   Categorías, Fijos, Cuentas archivadas; `openFinSettings(página)` abre el panel ahí), Datos otra, y el aviso
   de privacidad va en un `iframe` que se carga al abrirlo. Al cerrar el panel desde una página, `finLoad()`. **Datos** exporta los movimientos a CSV
   (`finExportLines()`: todos o los del periodo; un dividido, una fila por parte con la misma marca en
-  *Parte de*; `finCsvCell()` antepone `'` a lo que empiece por `= + - @`) e **importa** un CSV con
+  *Parte de*; `finCsvCell()` antepone `'` a lo que empiece por `= + - @`), las **deudas** (`finDebtExportLines()`,
+  `finance-debts.js`: por tarjeta y préstamo, una fila *Saldo* con lo que queda, la única que llena *Queda*, y sus pagos
+  con capital, intereses y seguros; de una tarjeta el desglose va vacío y sus compras no salen) e **importa** un CSV con
   varias cuentas (`rowsToFinanceData()`): el propio u otro con columnas parecidas, incluido el de una
   columna *A cuenta/A categoría* (en un gasto, la categoría; en una transferencia o un ingreso, la
   cuenta) y *Notas* como concepto si no hay concepto. La moneda del archivo se puede tomar como otra
