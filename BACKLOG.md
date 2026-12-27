@@ -15,7 +15,7 @@ Levantado el 2026-09-08 sobre v1.3.0. Revisado el 2026-09-22 sobre v1.10.0 (tabl
 sobre v1.19.0 (Fases 1 a 4 de la 24 terminadas; 25 cerrada; 27, 28 y 29 nuevas) y el
 2026-10-13 sobre v1.27.0 (orden 1.28–1.30; 40 en la tabla; 38 cerrada el 2026-10-14 y 39 el 2026-10-15, en la 1.28).
 Revisado el 2026-12-27 sobre v1.34.1 y Finanzas 0.9.0, entrada por entrada contra el código: cerradas la 30, la 32,
-la 40 y la 50; al día la 24, 26, 27, 28, 29, 31, 33, 37, 43, 44 y 52; nuevas la 53, la 54 y la 55. Las versiones de las entradas sin
+la 40 y la 50; al día la 24, 26, 27, 28, 29, 31, 33, 37, 43, 44 y 52; nuevas de la 53 a la 57. Las versiones de las entradas sin
 empezar quedan por decidir.
 
 | # | Prioridad | Entrada | Estado |
@@ -40,6 +40,8 @@ empezar quedan por decidir.
 | 53 | P3 | Logros: módulo hecho en una rama, sin unir | por decidir: retomar, dejar en espera o descartar |
 | 54 | P1 | Hábitos que se marcan solos con el tiempo registrado | pedido, sin empezar; plan y opciones listos |
 | 55 | P2 | Servidor MCP con una clave por asistente | pedido, sin empezar; plan y riesgos listos |
+| 56 | P4 | Fecha planeada en las tareas y enlace .ics para verlas en Google Calendar | idea, para después |
+| 57 | P4 | Página "Proyectos", aparte y simplificada, como la de Finanzas | idea, para después |
 
 ---
 
@@ -787,3 +789,39 @@ la clave en cabecera está en beta y solo para algunas organizaciones.
 en la base, en la descarga de datos ni en los registros.
 
 **Fuera de alcance (54 y 55).** Calendario propio y sincronización con Google Calendar.
+
+---
+
+## 56 · P4 · Fecha planeada en las tareas y enlace .ics para verlas en Google Calendar
+
+**Idea del 2026-12-27, para después.** Que una tarea lleve la fecha en que se piensa hacer, y que la
+cuenta tenga un enlace `.ics` **privado, revocable y de solo lectura** para ver esas tareas en Google
+Calendar.
+
+**Para cuando se retome.** Hoy una tarea no tiene fecha planeada: sería una columna en `tasks`
+(**migración**). Quien tenga el enlace ve las tareas, porque un calendario lo abre sin iniciar
+sesión: se trata como una clave (ver la 55).
+
+**Fuera de alcance.** Un calendario propio dentro de la app y la sincronización con Google Calendar.
+
+---
+
+## 57 · P4 · Página "Proyectos", aparte y simplificada, como la de Finanzas
+
+**Idea del 2026-12-27, para después.** Una página propia (como `/finance`) para ver de un vistazo cómo
+van los proyectos que importan.
+
+- El usuario elige sus proyectos o grupos principales y su orden.
+- Una tarjeta por cada uno: tiempo de la semana y del mes, gastos, presupuesto disponible y tareas
+  pendientes. Al abrirla, sus subproyectos.
+- Reutiliza los grupos, Costos y las métricas que ya existen: no duplica datos ni cálculos.
+
+**Etapas.** 1: solo la vista. 2: registro simple de ventas (fecha, producto, cantidad y monto) y
+ganancia por proyecto, opcional en cada uno.
+
+**Se relaciona con.** La 24 (costeo: de ahí salen gastos y presupuesto, y las ventas rozan su
+"nada empresarial"), la 43 (el panel lateral sería su entrada) y la 50 (grupos, hecha en la
+1.34.0). La idea de Costos como página propia ya estaba en
+[docs/specs/grupos-de-proyectos.md](docs/specs/grupos-de-proyectos.md): decidirlas juntas.
+
+**Fuera de alcance.** Inventario, facturación, clientes y equipos.
