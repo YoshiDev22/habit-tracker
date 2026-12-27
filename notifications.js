@@ -195,7 +195,7 @@ noticesList.addEventListener('click', async (event) => {
             return;
         }
         if (action === 'ok') {
-            await apiFetch(`/api/pomodoro/${notice.session_id}`, { method: 'PATCH', json: { needs_review: false } });
+            await apiFetch(`/api/pomodoro/${notice.session_id}?today=${getDateKey(new Date())}`, { method: 'PATCH', json: { needs_review: false } });
         } else if (action === 'dismiss') {
             await apiFetch(`/api/notices/${notice.id}/dismiss`, { method: 'POST' });
         } else if (action === 'day') {

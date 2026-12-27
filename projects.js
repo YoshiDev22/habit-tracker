@@ -505,7 +505,7 @@ sessionDeleteModal.querySelector('.modal-overlay').addEventListener('click', () 
 
 async function removeSession(projectId, sessionId) {
     try {
-        await apiFetch(`/api/pomodoro/${sessionId}`, { method: 'DELETE' });
+        await apiFetch(`/api/pomodoro/${sessionId}?today=${getDateKey(new Date())}`, { method: 'DELETE' });
         delete projectsState.sessionsByProject[projectId];
         await loadProjects();
     } catch (error) {
@@ -1264,6 +1264,7 @@ function openProjectDeleteModal(projectId) {
     if (moduleEnabled('maker')) {
         projectDeleteMessage.textContent += ' Su costeo y sus gastos se borran con él.';
     }
+    projectDeleteMessage.textContent += habitRuleWarning({ projectId });   // habit-time.js
 
     projectDeleteTimeInput.checked = false;
     projectDeleteTimeLabel.textContent = `Borrar también su tiempo registrado (${formatDuration(seconds)})`;

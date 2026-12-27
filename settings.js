@@ -35,7 +35,7 @@ function slideIn(element, direction) {
     element.classList.add(direction === 'back' ? 'slide-from-left' : 'slide-from-right');
 }
 
-function showSettingsPage(name, { animate = true } = {}) {
+function showSettingsPage(name, { animate = true, direction = 'forward' } = {}) {
     const page = settingsPageEl(name);
     if (!page || page.hidden) {
         showSettingsMenu({ animate: false });
@@ -50,7 +50,10 @@ function showSettingsPage(name, { animate = true } = {}) {
     settingsWelcomeText.classList.toggle('hidden', !welcome);
     settingsFooter.hidden = name !== 'habits';
     settingsScroll.scrollTop = 0;
-    if (animate) slideIn(page, 'forward');
+    // A page inside another one (data-parent) goes back to it, not to the menu
+    const parent = page.dataset.parent ? settingsPageEl(page.dataset.parent) : null;
+    settingsBack.setAttribute('aria-label', `Volver a ${parent ? parent.dataset.title : SETTINGS_TITLE}`);
+    if (animate) slideIn(page, direction);
     // Festivos y huso: lo guardado al instante, lo que falte de la red (workdays.js)
     if (name === 'days' && typeof loadWorkCalendar === 'function') loadWorkCalendar();
 }
@@ -88,7 +91,13 @@ settingsMenu.addEventListener('click', (event) => {
     const item = event.target.closest('[data-open]');
     if (item) showSettingsPage(item.dataset.open);
 });
-settingsBack.addEventListener('click', () => showSettingsMenu());
+async function leaveSettingsPage() {
+    const parent = settingsPageEl(settingsPage).dataset.parent;
+    if (settingsPage === 'habit-time' && !await leaveHabitTime()) return;   // habit-time.js
+    if (parent) showSettingsPage(parent, { direction: 'back' });
+    else showSettingsMenu();
+}
+settingsBack.addEventListener('click', leaveSettingsPage);
 document.getElementById('settingsClose').addEventListener('click', closeHabitsSetup);
 
 // Escape: de una página vuelve al menú; desde el menú, cierra. Con el confirm o
@@ -101,7 +110,7 @@ document.addEventListener('keydown', (event) => {
     });
     if (onTop) return;
     event.preventDefault();
-    if (settingsPage) showSettingsMenu();
+    if (settingsPage) leaveSettingsPage();
     else closeHabitsSetup();
 });
 
