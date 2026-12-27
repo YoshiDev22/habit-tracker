@@ -8,7 +8,7 @@ from backend import api_keys, ratelimit
 from backend.assistant_tools import DATA_NOTICE
 from backend.database import engine
 from backend.models import ApiKey, SecurityEvent, User, UserModule, utc_now_naive
-from conftest import PASSWORD, client_today, log_time
+from conftest import DB_PATH, PASSWORD, client_today, log_time
 
 KEYS = "/api/assistants/keys"
 ALL = ["tasks", "time", "habits", "metrics"]
@@ -88,7 +88,6 @@ def test_a_key_is_shown_once_and_only_its_hash_is_stored(seeded):
 
     # Not in the database, nor in the download, which does not carry the hash either
     engine.dispose()
-    from conftest import DB_PATH
     assert key.encode() not in DB_PATH.read_bytes()
     _, export = api.call("GET", "/api/auth/me/export", expect=200)
     row = export["tables"]["api_keys"][0]
