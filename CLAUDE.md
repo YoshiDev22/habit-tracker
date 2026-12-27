@@ -151,13 +151,13 @@ habit-tracker/
 ├── finance-debts.js       # Finanzas: Resumen › Deudas y Cuentas › Deudas (tarjetas y préstamos)
 ├── finance-loans.js       # Finanzas: las páginas de un préstamo (pagos e intereses, pagar o abonar a capital, su tabla)
 ├── finance-plan.js        # Finanzas: Presupuesto › Pagos del mes (el plan de pagos de este mes y el siguiente)
-├── novedades.js           # Novedades: la ventana tras actualizar y Mi perfil › Novedades
+├── novedades.js           # Novedades: la ventana tras actualizar y su página
 ├── notifications.js       # La campanita: centro de avisos (pendientes, avisos y hechos)
 ├── workdays.js            # Configuración › Días y horario: festivos y huso; festivos del calendario (🎉)
 ├── settings.js            # ⚙️ Configuración: menú y páginas que se deslizan, pomodoro
 ├── saved-reports.js       # Reportes guardados: botón por periodo, lista, vista e impresión a PDF
 ├── account.js             # Mi perfil: su menú, Cambiar contraseña y Borrar mi cuenta
-├── feedback.js            # Mi perfil › Reportar un problema, y los errores de la sesión
+├── feedback.js            # Reportar un problema, y los errores de la sesión
 ├── drilldown.js           # createDrillDown(): el menú de desglose de todo menú de opciones
 ├── manifest.webmanifest   # Instalable como app (sin service worker: nada en caché)
 ├── icons/                 # Iconos PNG de la app y favicon
@@ -449,7 +449,7 @@ Lo que no se ve en Swagger:
   ellos, sus frases no salen; con IA configurada y sin nombre, sale genérico). Todo escapado.
   `UPDATED` en `privacy.py` es la fecha del aviso: cambia en el mismo commit que el texto, y un
   cambio se avisa con 📢. Enlaces: la línea de `#registerPrivacy` justo antes de "Crear Cuenta",
-  el pie de la pantalla de entrar y *Mi perfil › Aviso de privacidad* (otra pestaña). **Un dato
+  el pie de la pantalla de entrar y *Aviso de privacidad*, en el panel de la inicial (otra pestaña). **Un dato
   personal nuevo** (una columna, otro envío a la IA o a un tercero) **va también en el aviso**.
 - **Login y registro tienen límite por IP** (`backend/ratelimit.py`, en memoria): 10
   contraseñas equivocadas cada 15 min y 5 cuentas creadas por hora; al pasarse, 429 con
@@ -475,7 +475,7 @@ Lo que no se ve en Swagger:
   (`FEEDBACK_DAILY_LIMIT`, día UTC): 429 con `Retry-After`. No hay ruta para leerlos: los lee
   el panel de administración. `feedback.js` (cargado justo después de `script.js`) guarda en
   memoria los últimos errores (`error` y `unhandledrejection`, con solo el nombre del archivo),
-  y la vista previa de *Mi perfil › Reportar un problema* es exactamente lo que se envía.
+  y la vista previa de *Reportar un problema* es exactamente lo que se envía.
   Solo con cuenta: no hay formulario en la pantalla de login.
 - **`GET /api/projects/{id}/overview`** es la ficha del proyecto: tiempo de enfoque total,
   por tarea, por etiqueta (una sesión cuenta en cada etiqueta de su tarea) y por mes.
@@ -863,7 +863,7 @@ justamente para que un módulo pueda hacer un último POST autenticado (lo usa `
 para guardar la sesión en curso antes de perder el token).
 
 **Módulos apagados.** `moduleEnabled('habits')` (script.js) dice si el usuario usa Hábitos.
-Apagado, `habits.js` oculta la vista con `setViewVisible('calendar', false)` y el ⚙️, no pide
+Apagado, `habits.js` oculta la vista con `setViewVisible('calendar', false)`, no pide
 nada de hábitos ni abre sus avisos, y Reportes no pide ni pinta su tarjeta. Al cerrar sesión
 el Calendario vuelve a verse para quien entre. Un módulo nuevo sigue el mismo patrón.
 
@@ -902,7 +902,7 @@ escribir `fetch()` crudo nuevo.
 `.modal-content` tiene `max-height: 90vh` y `overflow-y: auto`. **No quitarlos:**
 sin tope, un modal más alto que la pantalla se recorta arriba y abajo sin barra de
 scroll, y sus botones quedan inalcanzables — el `.modal` que lo envuelve es
-`position: fixed` y centrado, así que la página no llega a él. El de ⚙️ Configuración
+`position: fixed` y centrado, así que la página no llega a él. El de Configuración
 (`#habitsSetupModal`) va un paso más allá: `.setup-modal` es una columna flex con el
 cuerpo en `.setup-scroll` (que necesita `min-height: 0` para poder encoger) y el pie en
 `.setup-footer`, para que "Guardar Hábitos" no se vaya con el scroll. Su cuerpo es un menú
@@ -926,6 +926,17 @@ la lista. Uno nuevo se hace con `createDrillDown()` (`drilldown.js`) y las misma
 contraseña, Borrar mi cuenta). Configuración es anterior y lleva su propia copia en
 `settings.js`, con las mismas clases. `<details>` queda para listas plegables dentro de
 una página (p. ej. *Anteriores u ocultos*), no para navegar entre opciones.
+
+**El panel de la inicial** (`#userMenu`, BACKLOG 43) es la única puerta a lo que no es del día a
+día: Mi perfil, Configuración, Datos, Novedades, Reportar un problema, Aviso de privacidad, el
+tema y Cerrar sesión, con la versión al pie. Arriba solo quedan la campanita y la inicial. Sale de
+la derecha, donde está la inicial (el de Finanzas, de la izquierda, por lo mismo). Lo abre y cierra
+`setUserMenu()` (`script.js`) con `hidden`, y va fuera de `#userBar` para quedar sobre todo. Cada
+renglón (`.account-drawer-item`) abre la pantalla de siempre y cierra el panel, salvo el tema. Datos,
+Novedades y Reportar un problema son páginas del modal de Mi perfil que se abren directo
+(`data-account-page` → `openAccountPage()`, `account.js`), y ahí ‹ y Escape **vuelven al panel**:
+`show(nombre, { onBack })` de `createDrillDown()`. Una pantalla nueva de la cuenta va aquí como un
+renglón, no como otro botón en la barra.
 
 Dos modales se abren **encima** de otro y devuelven una promesa en vez de cerrarse
 solos: `#confirmModal` (`confirmDialog()`) y `#emojiPickerModal` (`pickEmoji()`).
@@ -1199,7 +1210,7 @@ la misma del historial de la tarjeta.
 
 **Duraciones del pomodoro por usuario.** `users.pomodoro_focus_seconds`,
 `pomodoro_short_break_seconds` y `pomodoro_long_break_seconds` (NULL = 25 / 5 / 15 min), en
-minutos en **⚙️ Configuración › Pomodoro** (`settings.js`); el botón de Organizar cierra
+minutos en **Configuración › Pomodoro** (`settings.js`); el botón de Organizar cierra
 ese modal y abre la sección con `openSettings('pomodoro')`. `pomoDuration(mode)` las lee de `currentUser` solo al
 **arrancar** un timer: el que ya corre guarda su `plannedSeconds` y termina con esa
 duración aunque cambie el ajuste. La API acepta de 60 s a 4 h; `null` vuelve al valor por defecto.
@@ -1450,7 +1461,7 @@ separarlo deja claro qué se desplegó y cuándo.
    Una versión sin nada visible no lleva sección (no sale ventana). `backend/novedades.py`
    lo lee al arrancar y `GET /api/novedades` (sin token) lo sirve; `novedades.js` enseña
    al entrar las versiones que este dispositivo no ha visto (`novedades_seen`; una cuenta
-   recién registrada empieza al día) y *Mi perfil › Novedades* las lista. Las pruebas de
+   recién registrada empieza al día) y *Novedades*, en el panel de la inicial, las lista. Las pruebas de
    navegador arrancan el servidor con `HABIT_NOVEDADES_FILE` vacío para que la ventana no
    tape nada; `ui_novedades.py` le da las suyas.
    **Una página abierta no se actualiza sola** (1.28): el HTTP está bien (`no-cache` + ETag,

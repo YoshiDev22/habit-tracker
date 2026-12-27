@@ -1932,14 +1932,14 @@ addCustomHabitBtn.disabled = true;
 localStorage.removeItem('habit_labels');
 
 // El módulo se puede apagar en Mi perfil (moduleEnabled('habits')). Apagado,
-// no se ve la pestaña Calendario ni el ⚙️ de hábitos, y no se pide nada al
+// no se ve la pestaña Calendario ni la configuración de hábitos, y no se pide nada al
 // backend; sus datos siguen ahí y vuelven al encenderlo.
 let habitsLoaded = false;
 
 async function applyHabitsModule() {
     const on = moduleEnabled('habits');
     setViewVisible('calendar', on);
-    // El ⚙️ sigue: Configuración tiene más que hábitos. Se ocultan sus secciones.
+    // Configuración sigue: tiene más que hábitos. Se ocultan sus secciones.
     habitsSetupModal.querySelectorAll('[data-habits-only]').forEach(section => { section.hidden = !on; });
     if (on && !habitsLoaded) {
         await loadHabitDefinitionsFromAPI();

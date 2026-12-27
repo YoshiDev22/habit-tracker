@@ -1,4 +1,4 @@
-"""Novedades (1.25): la ventana al entrar después de actualizar y Mi perfil ›
+"""Novedades (1.25): la ventana al entrar después de actualizar y el panel de la inicial ›
 Novedades. El servidor de prueba arranca sin Novedades (conftest); aquí se le
 dan las suyas reemplazando la respuesta de /api/novedades."""
 import asyncio
@@ -74,13 +74,12 @@ async def main():
         check(await b.js("document.getElementById('novedadesModal').classList.contains('hidden')")
               and await b.js("localStorage.getItem('novedades_seen')") == "9.2.0", "a new account starts up to date")
 
-        # Mi perfil › Novedades: todas
-        await b.js("document.getElementById('userEmail').click()")
-        await b.wait_for("!document.getElementById('profileModal').classList.contains('hidden')")
-        await b.js("document.querySelector('#profileMenu [data-open=news]').click()")
+        # Novedades, en el panel de la inicial: todas
+        await b.js("document.querySelector('#userMenu [data-account-page=news]').click()")
+        await b.wait_for("document.getElementById('novedadesPage').offsetWidth > 0")
         st = await b.js("({title: document.getElementById('profileTitle').textContent,"
                         " versions: [...document.querySelectorAll('#novedadesPage .novedades-version-title')].map(t => t.textContent)})")
-        check(st == {"title": "Novedades", "versions": ["Versión 9.2 · 9 oct 2026", "Versión 9.1 · 1 oct 2026"]}, f"Mi perfil › Novedades lists them all ({st})")
+        check(st == {"title": "Novedades", "versions": ["Versión 9.2 · 9 oct 2026", "Versión 9.1 · 1 oct 2026"]}, f"Novedades lists them all ({st})")
         await b.shot("novedades_profile", full=False)
         await b.js("document.getElementById('profileModal').querySelector('[data-close-modal]').click()")
 

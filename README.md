@@ -1,7 +1,7 @@
 # Habit Tracker
 
 App personal de organización hecha de módulos sobre una misma cuenta. Cada quien enciende
-los que usa en *Mi perfil*:
+los que usa en *Configuración › Módulos*:
 
 - **Proyectos y tareas** (todos) — tableros kanban con columnas configurables. Cada tarjeta
   es una tarea con proyecto, etiquetas, descripción, checklist, comentarios y un estimado
@@ -331,7 +331,7 @@ habit-tracker/
 ├── settings.js            # ⚙️ Configuración (menú de desglose)
 ├── drilldown.js           # El menú de desglose que comparten los menús de opciones
 ├── account.js             # Mi perfil: contraseña y borrar la cuenta
-├── feedback.js            # Mi perfil › Reportar un problema
+├── feedback.js            # Reportar un problema
 ├── novedades.js           # Novedades tras actualizar (de NOVEDADES.md)
 ├── manifest.webmanifest   # Instalable como app
 ├── icons/                 # Iconos y favicon

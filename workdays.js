@@ -1,5 +1,5 @@
 // ============================================
-// Días festivos y huso horario (⚙️ Configuración › Días y horario)
+// Días festivos y huso horario (Configuración › Días y horario)
 // ============================================
 //
 // Épica 30, Fase 3. Deciden qué días son hábiles en las métricas y reportes, a

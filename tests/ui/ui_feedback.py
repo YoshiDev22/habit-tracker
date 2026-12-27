@@ -1,4 +1,4 @@
-"""Mi perfil › Reportar un problema (1.27): la vista previa enseña exactamente lo que se envía."""
+"""El panel de la inicial › Reportar un problema (1.27): la vista previa enseña exactamente lo que se envía."""
 import asyncio
 import json
 
@@ -39,9 +39,7 @@ async def main():
             window.fetch = (u, o) => { if (String(u).includes('/api/feedback')) window._sent.push(JSON.parse(o.body));
                 return f(u, o); };""")
 
-        await b.js("document.getElementById('userEmail').click()")
-        await b.wait_for("!document.getElementById('profileMenu').hidden && !document.getElementById('profileModal').classList.contains('hidden')")
-        await b.js("document.querySelector('#profileMenu [data-open=feedback]').click()")
+        await b.js("document.querySelector('#userMenu [data-account-page=feedback]').click()")
         preview = await b.wait_for(PREVIEW, lambda v: "boom-prueba" in (v or ""))
         shown = json.loads(preview)
         version = await b.js("document.getElementById('mainVersion').textContent.trim()")

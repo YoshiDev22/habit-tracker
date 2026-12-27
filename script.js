@@ -43,7 +43,6 @@ function moduleEnabled(name) {
 const authScreen = document.getElementById('authScreen');
 const mainApp = document.getElementById('mainApp');
 const userBar = document.getElementById('userBar');
-const userEmail = document.getElementById('userEmail');
 const userMenuBtn = document.getElementById('userMenuBtn');
 const userMenu = document.getElementById('userMenu');
 const brandGreeting = document.getElementById('brandGreeting');
@@ -97,25 +96,29 @@ function getUserLabel(user) {
 function updateUserBar() {
     if (currentUser) {
         const label = getUserLabel(currentUser);
-        userEmail.textContent = label;
-        userEmail.title = currentUser.email || '';
+        document.getElementById('userName').textContent = label;
+        document.getElementById('userAddress').textContent = currentUser.email || '';
         brandGreeting.textContent = `Sigamos adelante, ${label}`;
         // La inicial: Array.from para no partir un emoji a la mitad
-        userMenuBtn.textContent = (Array.from(label)[0] || '?').toUpperCase();
+        const initial = (Array.from(label)[0] || '?').toUpperCase();
+        userMenuBtn.textContent = initial;
+        document.getElementById('userMenuAvatar').textContent = initial;
         userMenuBtn.setAttribute('aria-label', `Tu cuenta: ${label}`);
     }
     // La etiqueta MKR, pegada al nombre, mientras el plan Maker esté encendido;
-    // con el menú plegado, el contorno de la inicial lo dice
+    // con el panel cerrado, el contorno de la inicial lo dice
     const maker = Boolean(currentUser && moduleEnabled('maker'));
     document.getElementById('planBadge').hidden = !maker;
     userMenuBtn.classList.toggle('plan', maker);
+    document.getElementById('userMenuAvatar').classList.toggle('plan', maker);
 }
 
-// El menú de la inicial: se pliega al elegir algo (salvo el tema, que se
-// prueba varias veces), al tocar fuera y con Escape
+// El panel lateral de la inicial (BACKLOG 43): se cierra al elegir algo (salvo el
+// tema, que se prueba varias veces), al tocar fuera, con la × y con Escape
 function setUserMenu(open) {
     userMenu.hidden = !open;
     userMenuBtn.setAttribute('aria-expanded', String(open));
+    if (open) document.getElementById('userMenuPanel').focus();
 }
 
 // Qué cambió al tocar un módulo, dicho donde se tocó: encender no recarga
@@ -289,7 +292,7 @@ function showProfile() {
     showModal(profileModal);
 }
 
-// Las casillas de ⚙️ Configuración › Módulos, al día con la cuenta (settings.js
+// Las casillas de Configuración › Módulos, al día con la cuenta (settings.js
 // las sincroniza al abrir)
 function syncModuleSettings() {
     if (!currentUser) return;
@@ -472,15 +475,12 @@ registerForm.addEventListener('submit', handleRegister);
 // Logout
 logoutBtn.addEventListener('click', handleLogout);
 
-// Perfil, desde el nombre en la barra de usuario
-userEmail.addEventListener('click', showProfile);
-
 userMenuBtn.addEventListener('click', () => setUserMenu(userMenu.hidden));
-for (const id of ['userEmail', 'settingsBtn', 'logoutBtn']) {
-    document.getElementById(id).addEventListener('click', () => setUserMenu(false));
-}
-document.addEventListener('click', (event) => {
-    if (!userMenu.hidden && !userBar.contains(event.target)) setUserMenu(false);
+document.getElementById('profileBtn').addEventListener('click', showProfile);
+// Every row leaves the drawer, except the theme
+userMenu.addEventListener('click', (event) => {
+    const item = event.target.closest('.account-drawer-item, #userMenuOverlay, #userMenuClose');
+    if (item && item.id !== 'themeToggle') setUserMenu(false);
 });
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !userMenu.hidden) {

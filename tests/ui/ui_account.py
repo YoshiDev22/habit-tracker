@@ -25,7 +25,7 @@ async def enter(b, token):
 
 async def open_section(b, page):
     """Mi perfil es un menú de desglose: se abre en el menú y la fila lleva a su página."""
-    await b.js("document.getElementById('userEmail').click()")
+    await b.js("document.getElementById('profileBtn').click()")
     await b.wait_for("!document.getElementById('profileMenu').hidden && !document.getElementById('profileModal').classList.contains('hidden')")
     await b.js(f"document.querySelector('#profileMenu [data-open={page}]').click()")
 
@@ -40,11 +40,11 @@ async def main():
         login("yoshi@test.com")
         await enter(b, api.TOKEN)
         await b.js(CLOSE_WELCOME)
-        await b.js("document.getElementById('userEmail').click()")
+        await b.js("document.getElementById('profileBtn').click()")
         await b.wait_for("!document.getElementById('profileModal').classList.contains('hidden')")
         st = await b.js("({menu: !document.getElementById('profileMenu').hidden, title: document.getElementById('profileTitle').textContent,"
                         " rows: [...document.querySelectorAll('#profileMenu [data-open]')].map(r => r.dataset.open)})")
-        check(st == {"menu": True, "title": "Mi perfil", "rows": ["profile", "password", "export", "delete", "news", "feedback"]},
+        check(st == {"menu": True, "title": "Mi perfil", "rows": ["profile", "password", "delete"]},
               f"Mi perfil opens on its menu ({st})")
         await b.shot("profile_menu", full=False)
         await b.js("document.querySelector('#profileMenu [data-open=password]').click()")
@@ -73,8 +73,9 @@ async def main():
         check(bool(api.TOKEN), "logging in with the new password works")
 
         # Descargar mis datos: el archivo trae la cuenta y sus tablas (se captura en vez de bajarlo)
-        await b.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))")
-        await b.js("document.querySelector('#profileMenu [data-open=export]').click()")
+        await b.js("document.querySelector('#profileModal [data-close-modal]').click()")
+        await b.js("document.querySelector('#userMenu [data-account-page=export]').click()")
+        await b.wait_for("document.getElementById('exportBtn').offsetWidth > 0")
         await b.js("downloadText = (name, text) => { window.__download = {name, text}; }")
         await b.js("document.getElementById('exportBtn').click()")
         await b.wait_for("document.getElementById('exportStatus').textContent === 'Descargado ✓'")

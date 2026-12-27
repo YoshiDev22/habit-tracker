@@ -3,7 +3,7 @@
 // ============================================
 //
 // Al entrar después de una actualización, una ventana con lo nuevo de esa
-// versión (o de las que se saltaron), y Mi perfil › Novedades para volver a
+// versión (o de las que se saltaron), y Novedades, en el panel de la inicial, para volver a
 // verlas. El texto sale de NOVEDADES.md vía GET /api/novedades: nunca del
 // CHANGELOG ni nada de despliegue. Lo último visto se recuerda en este
 // dispositivo (localStorage.novedades_seen). Una cuenta recién creada no ve
@@ -76,7 +76,7 @@ function buildVersionNews(entry, withTitle) {
     return box;
 }
 
-// Mi perfil › Novedades: todas, la más nueva arriba
+// Novedades (panel de la inicial): todas, la más nueva arriba
 function renderNewsPage() {
     const page = document.getElementById('novedadesPage');
     const versions = (novedadesState.data && novedadesState.data.versions) || [];

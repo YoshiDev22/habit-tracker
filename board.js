@@ -2188,7 +2188,7 @@ async function configAction(action) {
 // Organizar › Pomodoro (segunda página, deslizando)
 // ============================================
 //
-// Las duraciones del pomodoro viven en ⚙️ Configuración › Pomodoro (settings.js).
+// Las duraciones del pomodoro viven en Configuración › Pomodoro (settings.js).
 // El botón de Organizar lleva ahí: cierra este modal (el de Configuración va
 // antes en el HTML y quedaría debajo) y abre esa sección.
 document.getElementById('configPomoOpen').addEventListener('click', async () => {
