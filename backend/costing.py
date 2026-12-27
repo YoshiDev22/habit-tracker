@@ -217,28 +217,41 @@ def costs_summary(session: Session, user_id: int, date_from: Optional[date_type]
     monedas distintas. Con fechas (locales: session_date y cost_date), solo el
     tiempo y los gastos de ese rango; el presupuesto y el precio siguen siendo
     los del proyecto entero. Lo usan la pestaña y el reporte de costos.
+
+    With dates, what compares against the whole project (budget_left_cents,
+    margin_cents, is_quote) uses everything spent up to `date_to`, not only the
+    range: a month's cost says nothing about what is left of the budget.
     """
     projects = session.exec(
         select(Project).where(Project.user_id == user_id, Project.is_system == False)  # noqa: E712
         .order_by(Project.order, Project.id)
     ).all()
     finances = {f.project_id: f for f in session.exec(select(ProjectFinance).where(ProjectFinance.user_id == user_id)).all()}
-    cost_query = select(ProjectCost).where(ProjectCost.user_id == user_id)
-    if date_from is not None:
-        cost_query = cost_query.where(ProjectCost.cost_date >= date_from)
-    if date_to is not None:
-        cost_query = cost_query.where(ProjectCost.cost_date <= date_to)
-    costs = session.exec(cost_query).all()
-    seconds = dict(session.exec(
-        select(PomodoroSession.project_id, func.sum(PomodoroSession.duration_seconds))
-        .where(PomodoroSession.user_id == user_id, PomodoroSession.mode == "focus",
-               *([PomodoroSession.session_date >= date_from] if date_from is not None else []),
-               *([PomodoroSession.session_date <= date_to] if date_to is not None else []))
-        .group_by(PomodoroSession.project_id)
-    ).all())
-    costs_by_project: Dict[int, int] = {}
-    for cost in costs:
-        costs_by_project[cost.project_id] = costs_by_project.get(cost.project_id, 0) + cost_total_cents(cost)
+    all_costs = session.exec(select(ProjectCost).where(ProjectCost.user_id == user_id)).all()
+    # An archived project with costs outside the range keeps its row (at zero): the
+    # tab also takes from here the projects its sheet can open
+    ever_spent = {c.project_id for c in all_costs}
+    to_date_costs = [c for c in all_costs if date_to is None or c.cost_date <= date_to]
+    costs = [c for c in to_date_costs if date_from is None or c.cost_date >= date_from]
+
+    def seconds_since(start: Optional[date_type]) -> Dict[int, int]:
+        return dict(session.exec(
+            select(PomodoroSession.project_id, func.sum(PomodoroSession.duration_seconds))
+            .where(PomodoroSession.user_id == user_id, PomodoroSession.mode == "focus",
+                   *([PomodoroSession.session_date >= start] if start is not None else []),
+                   *([PomodoroSession.session_date <= date_to] if date_to is not None else []))
+            .group_by(PomodoroSession.project_id)
+        ).all())
+
+    def by_project(rows: Iterable[ProjectCost]) -> Dict[int, int]:
+        cents: Dict[int, int] = {}
+        for cost in rows:
+            cents[cost.project_id] = cents.get(cost.project_id, 0) + cost_total_cents(cost)
+        return cents
+
+    seconds, costs_by_project = seconds_since(date_from), by_project(costs)
+    to_date_seconds, to_date_by_project = (
+        (seconds, costs_by_project) if date_from is None else (seconds_since(None), by_project(to_date_costs)))
 
     # Grupos (1.34): un proyecto con proyectos dentro
     known = {p.id for p in projects}
@@ -249,7 +262,7 @@ def costs_summary(session: Session, user_id: int, date_from: Optional[date_type]
     for p in projects:
         finance = finances.get(p.id)
         costs_cents = costs_by_project.get(p.id, 0)
-        if not p.is_active and finance is None and not costs_cents:
+        if not p.is_active and finance is None and p.id not in ever_spent:
             continue
         currency = finance.currency if finance else "MXN"
         currency_of[p.id] = currency
@@ -257,17 +270,19 @@ def costs_summary(session: Session, user_id: int, date_from: Optional[date_type]
         rate = finance.hourly_rate_cents if finance else None
         labor = labor_cents(total_seconds, rate)
         total_cost = (labor or 0) + costs_cents
+        worked = to_date_seconds.get(p.id, 0) or 0
+        spent = (labor_cents(worked, rate) or 0) + to_date_by_project.get(p.id, 0)
         budget = finance.budget_cents if finance else None
         budget_minutes = finance.budget_minutes if finance else None
         rows.append(CostsProjectSummary(
             project_id=p.id, name=p.name, color=p.color, is_active=p.is_active, currency=currency,
             total_seconds=total_seconds, hourly_rate_cents=rate, labor_cents=labor,
             costs_cents=costs_cents, total_cost_cents=total_cost, budget_cents=budget,
-            budget_left_cents=budget - total_cost if budget is not None else None,
+            budget_left_cents=budget - spent if budget is not None else None,
             kind=finance.kind if finance else None,
             price_cents=finance.price_cents if finance else None,
-            margin_cents=margin_cents(finance.price_cents if finance else None, total_cost),
-            is_quote=bool(budget or budget_minutes) and total_seconds == 0,
+            margin_cents=margin_cents(finance.price_cents if finance else None, spent),
+            is_quote=bool(budget or budget_minutes) and worked == 0,
             group_id=p.id if p.id in group_ids else (p.parent_id if p.parent_id in group_ids else None),
             is_group=p.id in group_ids,
         ))

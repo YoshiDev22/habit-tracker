@@ -297,7 +297,7 @@ def get_costs_summary(date_from: Optional[date_type] = None, date_to: Optional[d
     costeo o gastos) con horas, mano de obra, gastos, costo, presupuesto y
     margen; el gasto por categoría; y los totales por moneda. Nunca se suman
     monedas distintas. Con date_from/date_to, el tiempo y los gastos de ese
-    rango (el reporte de costos y la entrada 29 del BACKLOG).
+    rango; lo disponible y el margen, con lo gastado hasta date_to.
     """
     ensure_cost_categories(session, user.id)
     generate_due(session, user.id, _today(session, user))

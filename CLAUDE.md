@@ -783,6 +783,13 @@ Lo que no se ve en Swagger:
   barras horizontales. Con más de un proyecto con costos, un selector la limita a uno
   (`costsChartFilter()`): sus columnas salen de `categories` de su fila en
   `/api/costs/summary`, en su moneda; se recuerda en `localStorage.costs_chart_project`.
+  **Periodo (1.36)**: Mes, Año o Todo (`costsState.period`, no se guarda: siempre abre en Todo);
+  toda petición del resumen pasa por `costsSummaryUrl()`. Con fechas, `costs_summary()` da las
+  horas y los gastos del rango, pero `budget_left_cents`, `margin_cents` e `is_quote` salen de
+  **todo lo gastado hasta `date_to`**, igual que el reporte mensual: comparar el presupuesto
+  entero con el costo de un mes no dice nada. Un archivado con gastos fuera del rango conserva
+  su fila en cero, porque la hoja toma de ahí sus proyectos. La hoja y los estimados no cambian
+  con el periodo, y lo dicen.
 - **Nunca `scrollIntoView()` dentro de una vista**: también desplaza en horizontal
   `#viewsViewport` (con `overflow: hidden` sigue siendo desplazable por código) y la vista
   queda corrida. Desplazar con `window.scrollTo()`. `projects.js` además devuelve el

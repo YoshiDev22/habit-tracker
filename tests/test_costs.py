@@ -157,3 +157,49 @@ def test_unassigned_has_no_costs_and_delete_removes_them(api):
     api.call("DELETE", f"/api/projects/{p['id']}", expect=204)
     _, listed = api.call("GET", "/api/costs/categories", expect=200)
     assert all(c["cost_count"] == 0 for c in listed["categories"]), "the project's costs went with it"
+
+
+def test_a_period_keeps_what_is_left_from_the_whole_project(api):
+    """The month shows its own hours and expenses; the budget left and the margin count
+    everything spent up to its end, like the monthly cost report."""
+    p, cat = setup(api)
+    today = date.today()
+    this_month = today.replace(day=1)
+    last_month_end = this_month - timedelta(days=1)
+    last_month = last_month_end.replace(day=1)
+    api.call("PUT", f"/api/projects/{p['id']}/finance", {
+        "hourly_rate_cents": 10000, "budget_cents": 100000, "kind": "product", "price_cents": 150000}, expect=200)
+    add(api, p["id"], cat["Material"], "Antes", 20000, day=str(last_month))
+    log_time(api, p["id"], None, 3600, day=last_month)
+    add(api, p["id"], cat["Material"], "Ahora", 5000, day=str(this_month))
+
+    def row(query=""):
+        _, body = api.call("GET", f"/api/costs/summary{query}", expect=200)
+        return next(r for r in body["projects"] if r["project_id"] == p["id"]), body
+
+    now, body = row(f"?date_from={this_month}&date_to={today}")
+    assert (now["total_seconds"], now["labor_cents"], now["costs_cents"], now["total_cost_cents"]) == (0, 0, 5000, 5000)
+    assert now["budget_left_cents"] == 65000 and now["margin_cents"] == 115000
+    assert now["is_quote"] is False      # no hours this month, but it does have hours
+    assert body["totals"][0]["total_cost_cents"] == 5000 and body["categories"][0]["cents"] == 5000
+    # A past month: up to its end, without what came after
+    before, _ = row(f"?date_from={last_month}&date_to={last_month_end}")
+    assert before["total_cost_cents"] == 30000 and before["budget_left_cents"] == 70000
+    assert before["margin_cents"] == 120000
+    # And the same as the cost report of that month
+    _, report = api.call("POST", "/api/reports", {"kind": "costs-month", "period_start": str(last_month)})
+    reported = report["metrics"]["projects"][0]
+    assert reported["total_cost_cents"] == before["total_cost_cents"]
+    assert reported["to_date"]["budget_left_cents"] == before["budget_left_cents"]
+    assert reported["to_date"]["margin_cents"] == before["margin_cents"]
+    everything, _ = row()
+    assert everything["total_cost_cents"] == 35000 and everything["budget_left_cents"] == 65000
+
+
+def test_a_period_keeps_an_archived_project_with_other_expenses(api):
+    p, cat = setup(api)
+    today = date.today()
+    add(api, p["id"], cat["Material"], "Viejo", 1000, day=str(today - timedelta(days=60)))
+    api.call("PATCH", f"/api/projects/{p['id']}", {"is_active": False}, expect=200)
+    _, body = api.call("GET", f"/api/costs/summary?date_from={today}&date_to={today}", expect=200)
+    assert [(r["name"], r["total_cost_cents"]) for r in body["projects"]] == [("Lámpara", 0)]

@@ -21,6 +21,9 @@ const costsState = {
     currency: 'MXN',
     loaded: false,
     pending: null,        // filas de la vista previa, antes de "Agregar"
+    period: 'all',        // month | year | all: what the summary covers. It always opens in all
+    periodStart: null,    // Date local, first day of the month or the year
+    requestId: 0,         // drops the answer of a period that is no longer on screen
 };
 
 const costsSummaryEl = document.getElementById('costsSummary');
@@ -30,6 +33,12 @@ const costsTotalEl = document.getElementById('costsTotal');
 const costsError = document.getElementById('costsError');
 const costsCategoryList = document.getElementById('costsCategoryList');
 const costsCategoryError = document.getElementById('costsCategoryError');
+const costsPeriodBtns = document.querySelectorAll('[data-costs-period]');
+const costsPeriodNav = document.getElementById('costsPeriodNav');
+const costsPeriodLabel = document.getElementById('costsPeriodLabel');
+const costsPeriodPrev = document.getElementById('costsPeriodPrev');
+const costsPeriodNext = document.getElementById('costsPeriodNext');
+const costsSheetAll = document.getElementById('costsSheetAll');
 const costsImportModal = document.getElementById('costsImportModal');
 const COSTS_PROJECT_KEY = 'costs_project';
 // La gráfica "Costos" filtrada por un proyecto ('' = todos), en este dispositivo
@@ -80,18 +89,85 @@ function applyCostsModule() {
 }
 
 // ============================================
+// Period: a month, a year, or everything (the default)
+// ============================================
+//
+// It changes the summary, the table and the chart. The sheet keeps every expense of its
+// project, and the estimates their whole history; both say so.
+
+// The last day of the period on screen, or null in Todo
+function costsPeriodEnd() {
+    const { period, periodStart: start } = costsState;
+    if (period === 'all') return null;
+    return period === 'year' ? new Date(start.getFullYear(), 11, 31)
+        : new Date(start.getFullYear(), start.getMonth() + 1, 0);
+}
+
+function costsPeriodName() {
+    const { period, periodStart: start } = costsState;
+    if (period === 'all') return '';
+    if (period === 'year') return String(start.getFullYear());
+    const name = MONTH_NAMES[start.getMonth()];
+    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${start.getFullYear()}`;
+}
+
+function costsSummaryUrl() {
+    const end = costsPeriodEnd();
+    if (!end) return '/api/costs/summary';
+    return `/api/costs/summary?date_from=${getDateKey(costsState.periodStart)}&date_to=${getDateKey(end)}`;
+}
+
+function paintCostsPeriod() {
+    const end = costsPeriodEnd();
+    costsPeriodBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.costsPeriod === costsState.period));
+    });
+    costsPeriodNav.classList.toggle('hidden', !end);
+    costsPeriodLabel.textContent = costsPeriodName();
+    costsPeriodNext.disabled = !end || end >= startOfToday();
+    costsSheetAll.hidden = !end;
+}
+
+function setCostsPeriod(period, start = startOfToday()) {
+    costsState.period = period;
+    costsState.periodStart = period === 'all' ? null
+        : new Date(start.getFullYear(), period === 'year' ? 0 : start.getMonth(), 1);
+    paintCostsPeriod();
+    refreshCostsSummary();
+}
+
+function shiftCostsPeriod(direction) {
+    const { period, periodStart: start } = costsState;
+    setCostsPeriod(period, period === 'year' ? new Date(start.getFullYear() + direction, 0, 1)
+        : new Date(start.getFullYear(), start.getMonth() + direction, 1));
+}
+
+costsPeriodBtns.forEach(btn => btn.addEventListener('click', () => {
+    const period = btn.dataset.costsPeriod;
+    if (period === costsState.period) return;
+    // From October to its year, and from a past year to its last month
+    const end = costsPeriodEnd();
+    setCostsPeriod(period, end && end < startOfToday() ? end : startOfToday());
+}));
+costsPeriodPrev.addEventListener('click', () => shiftCostsPeriod(-1));
+costsPeriodNext.addEventListener('click', () => shiftCostsPeriod(1));
+
+// ============================================
 // Carga
 // ============================================
 
 async function loadCosts() {
     if (!getToken() || !moduleEnabled('maker')) return;
+    const requestId = ++costsState.requestId;
     try {
         const [summary, categories, estimates] = await Promise.all([
-            apiFetch('/api/costs/summary'),
+            apiFetch(costsSummaryUrl()),
             apiFetch('/api/costs/categories'),
             apiFetch('/api/costs/estimates'),
         ]);
-        costsState.summary = summary;
+        // Another period was asked for meanwhile: its answer paints the summary
+        if (requestId === costsState.requestId) costsState.summary = summary;
+        if (!costsState.summary) costsState.summary = summary;
         costsState.categories = categories.categories;
         costsState.estimates = estimates;
         costsState.loaded = true;
@@ -126,8 +202,11 @@ async function loadCostRows() {
 
 // Tras guardar algo: el resumen cambia, la hoja ya está al día
 async function refreshCostsSummary() {
+    const requestId = ++costsState.requestId;
     try {
-        costsState.summary = await apiFetch('/api/costs/summary');
+        const summary = await apiFetch(costsSummaryUrl());
+        if (requestId !== costsState.requestId) return;
+        costsState.summary = summary;
         renderCostsSummary();
     } catch (error) {
         console.error('Error actualizando el resumen de costos:', error);
@@ -142,6 +221,7 @@ function renderCostsSummary() {
     const { summary } = costsState;
     if (!summary) return;
     const cards = [];
+    const periodName = costsPeriodName();
 
     // Una tarjeta de totales por moneda: nunca se suman monedas distintas
     summary.totals.forEach(total => {
@@ -152,13 +232,18 @@ function renderCostsSummary() {
             summaryStat(formatMoney(total.costs_cents, total.currency), 'gastos'),
             summaryStat(total.budget_cents ? formatMoney(total.budget_cents, total.currency) : '—', 'presupuestado'),
         );
-        cards.push(reportCard(summary.totals.length > 1 ? `Resumen · ${total.currency}` : 'Resumen', stats));
+        cards.push(reportCard(['Resumen', periodName, summary.totals.length > 1 ? total.currency : '']
+            .filter(Boolean).join(' · '), stats));
     });
 
     if (summary.projects.length === 0) {
         cards.push(reportsMessage('Todavía no tienes proyectos. Crea uno en Tableros para costearlo.'));
     } else {
-        cards.push(reportCard('Por proyecto', costsProjectTable(summary.projects, summary.groups || [])));
+        cards.push(reportCard('Por proyecto', costsProjectTable(summary.projects, summary.groups || []),
+            periodName ? el('p', 'costs-hint costs-period-note', costsPeriodNote()) : null));
+    }
+    if (periodName && !summary.totals.some(total => total.total_cost_cents)) {
+        cards.push(reportsMessage('Sin costos en este periodo.'));
     }
 
     // Costos: la mano de obra (horas × tarifa) como una columna más, y cada
@@ -186,8 +271,21 @@ function renderCostsSummary() {
     }
 
     // Tus estimados, de todos tus proyectos: la base del cotizador (Fase 5)
-    if (costsState.estimates) cards.push(estimatesCard(costsState.estimates, 'Tus estimados'));
+    if (costsState.estimates) {
+        const card = estimatesCard(costsState.estimates, 'Tus estimados');
+        if (periodName) card.appendChild(el('p', 'costs-hint', 'De todo tu historial, no solo de este periodo.'));
+        cards.push(card);
+    }
     costsSummaryEl.replaceChildren(...cards);
+}
+
+// What the table does not take from the period: the budget and the price are of the whole
+// project, so what is left is measured against everything spent until its end
+function costsPeriodNote() {
+    const end = costsPeriodEnd();
+    const until = end >= startOfToday() ? 'hasta hoy'
+        : `hasta el ${end.getDate()} de ${MONTH_NAMES[end.getMonth()]} de ${end.getFullYear()}`;
+    return `Disponible y Margen cuentan todo lo gastado en el proyecto ${until}, no solo este periodo.`;
 }
 
 // Las columnas de un solo proyecto: su mano de obra y su gasto por categoría
@@ -1128,7 +1226,9 @@ document.getElementById('costsCategoryForm').addEventListener('submit', (event) 
 // ============================================
 
 function resetCosts() {
-    Object.assign(costsState, { summary: null, categories: [], projectId: null, costs: [], loaded: false, pending: null });
+    Object.assign(costsState, { summary: null, categories: [], projectId: null, costs: [], loaded: false, pending: null,
+        period: 'all', periodStart: null, requestId: costsState.requestId + 1 });
+    paintCostsPeriod();
     hiddenBreakdown.clear();
     costsSummaryEl.replaceChildren();
     costsRows.replaceChildren();
