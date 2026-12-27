@@ -3,8 +3,10 @@
 // ============================================
 //
 // Mi perfil es un menú de desglose (createDrillDown, drilldown.js): Datos
-// personales (el formulario de script.js), Cambiar contraseña, Descargar mis
-// datos y Borrar mi cuenta, cada una en su página.
+// personales (el formulario de script.js), Cambiar contraseña y Borrar mi
+// cuenta, cada una en su página. Datos (Descargar mis datos), Novedades y
+// Reportar un problema son páginas del mismo modal que se abren directo desde
+// el panel de la inicial, y ‹ o Escape vuelven a él (openAccountPage).
 //
 // BACKLOG 26, la parte que no necesita correo. "Irme 30 días" programa el
 // borrado (POST /api/auth/me/delete, mode=later) y cierra esta sesión; al
@@ -29,8 +31,26 @@ const profileNav = createDrillDown({
     rootTitle: 'Mi perfil',
     onPage: (name) => {
         if (name === 'password') document.getElementById('passwordCurrent').focus();
+        if (name === 'feedback') openFeedbackPage();   // feedback.js
     },
     onClose: () => closeProfileModal(),
+});
+
+// Datos, Novedades y Reportar un problema: directo desde el panel de la inicial
+let accountPageToOpen = null;
+
+function openAccountPage(name) {
+    accountPageToOpen = name;
+    showProfile();
+}
+
+function backToDrawer() {
+    hideModal(profileModalEl);
+    setUserMenu(true);
+}
+
+document.querySelectorAll('[data-account-page]').forEach(item => {
+    item.addEventListener('click', () => openAccountPage(item.dataset.accountPage));
 });
 
 function formatDeleteDate(iso) {
@@ -138,7 +158,11 @@ function resetAccountSections() {
 let profileWasOpen = false;
 new MutationObserver(() => {
     const open = !profileModalEl.classList.contains('hidden');
-    if (open && !profileWasOpen) profileNav.showMenu({ animate: false });
+    if (open && !profileWasOpen) {
+        if (accountPageToOpen) profileNav.show(accountPageToOpen, { onBack: backToDrawer });
+        else profileNav.showMenu({ animate: false });
+        accountPageToOpen = null;
+    }
     if (!open && profileWasOpen) resetAccountSections();
     profileWasOpen = open;
 }).observe(profileModalEl, { attributes: true, attributeFilter: ['class'] });

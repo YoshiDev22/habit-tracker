@@ -6,7 +6,8 @@
 // su página (.settings-page[data-section="nombre"][data-title="…"]) entra
 // deslizándose desde la derecha, el título del modal pasa a ser el de la
 // página y aparece ‹. ‹ o Escape vuelven a la lista; Escape desde la lista
-// llama a onClose. Nunca secciones que se despliegan en el sitio (acordeón):
+// llama a onClose. Una página que se abre desde otro lado (show(nombre, { onBack }))
+// vuelve ahí y no a la lista. Nunca secciones que se despliegan en el sitio (acordeón):
 // así es Configuración, y así va todo menú nuevo (CLAUDE.md › Modales).
 //
 // Las páginas se ven con .active, no con `hidden`, para que `hidden` quede
@@ -17,6 +18,7 @@
 function createDrillDown({ modal, menu, back, title, rootTitle, onPage = null, onMenu = null, onClose = null }) {
     const pages = [...modal.querySelectorAll('.settings-page')];
     let current = null;
+    let leave = null;   // where ‹ goes when the page was opened from outside this menu
 
     function slide(element, from) {
         element.classList.remove('slide-from-right', 'slide-from-left');
@@ -29,13 +31,14 @@ function createDrillDown({ modal, menu, back, title, rootTitle, onPage = null, o
         if (scroller) scroller.scrollTop = 0;
     }
 
-    function show(name, { animate = true } = {}) {
+    function show(name, { animate = true, onBack = null } = {}) {
         const page = pages.find(p => p.dataset.section === name);
         if (!page || page.hidden) {
             showMenu({ animate: false });
             return;
         }
         current = name;
+        leave = onBack;
         menu.hidden = true;
         pages.forEach(p => p.classList.toggle('active', p === page));
         back.hidden = false;
@@ -56,11 +59,16 @@ function createDrillDown({ modal, menu, back, title, rootTitle, onPage = null, o
         if (onMenu) onMenu();
     }
 
+    function goBack() {
+        if (leave) leave();
+        else showMenu();
+    }
+
     menu.addEventListener('click', (event) => {
         const item = event.target.closest('[data-open]');
         if (item) show(item.dataset.open);
     });
-    back.addEventListener('click', () => showMenu());
+    back.addEventListener('click', goBack);
 
     // Con el confirm o el selector de emoji encima, el Escape es de ellos
     document.addEventListener('keydown', (event) => {
@@ -71,7 +79,7 @@ function createDrillDown({ modal, menu, back, title, rootTitle, onPage = null, o
         });
         if (onTop) return;
         event.preventDefault();
-        if (current) showMenu();
+        if (current) goBack();
         else if (onClose) onClose();
     });
 

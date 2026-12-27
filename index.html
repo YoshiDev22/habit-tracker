@@ -403,28 +403,50 @@
     </div>
 
     <!-- Usuario logueado - mostrar logout -->
-    <!-- A la altura del título: la campanita y la inicial, que despliega lo demás -->
+    <!-- A la altura del título: la campanita y la inicial, que abre el panel de la cuenta -->
     <div id="userBar" class="user-bar hidden">
         <!-- Avisos (notifications.js): siempre a la vista; el número, solo con pendientes -->
         <button id="bellBtn" class="settings-btn bell-btn" type="button" title="Avisos" aria-label="Avisos">
             🔔<span id="bellCount" class="bell-count" hidden>0</span>
         </button>
-        <button id="userMenuBtn" class="user-avatar" type="button" aria-haspopup="true"
+        <button id="userMenuBtn" class="user-avatar" type="button" aria-haspopup="dialog"
                 aria-expanded="false" aria-controls="userMenu" title="Tu cuenta"></button>
-        <div id="userMenu" class="user-menu" hidden>
-            <!-- El nombre y, pegada como subíndice, la etiqueta del plan (MKR con
-                 el plan Maker encendido) -->
-            <span class="user-name-wrap">
-                <button type="button" id="userEmail" class="user-label-btn" title="Editar perfil"></button>
-                <span id="planBadge" class="plan-badge" title="Plan Maker" hidden>MKR</span>
-            </span>
-            <div class="user-menu-icons">
-                <button id="themeToggle" class="settings-btn" type="button" title="Tema: Sistema" aria-label="Tema: Sistema">🖥️</button>
-                <button id="settingsBtn" class="settings-btn" type="button" title="Configuración" aria-label="Configuración">⚙️</button>
+    </div>
+
+    <!-- The account's drawer (script.js, account.js): everything that is not of the day to day.
+         A child of <body>: inside #userBar it would stay under the modals. Each row opens the
+         screen it always had; ‹ on Datos, Novedades and Reportar un problema comes back here. -->
+    <div id="userMenu" class="account-drawer" role="dialog" aria-modal="true" aria-labelledby="userName" hidden>
+        <div class="account-drawer-overlay" id="userMenuOverlay"></div>
+        <div class="account-drawer-panel" id="userMenuPanel" tabindex="-1">
+            <div class="account-drawer-head">
+                <span class="user-avatar account-drawer-avatar" id="userMenuAvatar" aria-hidden="true"></span>
+                <div class="account-drawer-who">
+                    <!-- El nombre y, pegada como subíndice, la etiqueta del plan (MKR con
+                         el plan Maker encendido) -->
+                    <span class="user-name-wrap">
+                        <strong id="userName"></strong>
+                        <span id="planBadge" class="plan-badge" title="Plan Maker" hidden>MKR</span>
+                    </span>
+                    <small id="userAddress"></small>
+                </div>
+                <button type="button" class="account-drawer-close" id="userMenuClose" aria-label="Cerrar">&times;</button>
             </div>
-            <div class="user-menu-foot">
+            <nav class="account-drawer-items" aria-label="Tu cuenta">
+                <button type="button" class="account-drawer-item" id="profileBtn">Mi perfil</button>
+                <button type="button" class="account-drawer-item" id="settingsBtn">Configuración</button>
+                <button type="button" class="account-drawer-item" data-account-page="export">Datos</button>
+                <button type="button" class="account-drawer-item" data-account-page="news">Novedades</button>
+                <button type="button" class="account-drawer-item" data-account-page="feedback">Reportar un problema</button>
+                <!-- Una página aparte: se abre en otra pestaña -->
+                <a class="account-drawer-item" id="profilePrivacy" href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad <span aria-hidden="true">↗</span></a>
+            </nav>
+            <div class="account-drawer-items account-drawer-foot">
+                <!-- El tema cambia al tocarlo y el panel sigue abierto: se prueba varias veces -->
+                <button type="button" class="account-drawer-item" id="themeToggle" aria-label="Tema: Sistema">
+                    Tema <span class="account-drawer-value" id="themeValue">🖥️ Sistema</span></button>
+                <button type="button" class="account-drawer-item" id="logoutBtn">Cerrar sesión</button>
                 <span class="app-version" id="mainVersion"></span>
-                <button id="logoutBtn" class="logout-btn">Cerrar Sesión</button>
             </div>
         </div>
     </div>
@@ -493,7 +515,9 @@
 
     <!-- Perfil: alias y nombre, todo opcional -->
     <!-- Mi perfil: un menú de desglose (drilldown.js, account.js), como Configuración.
-         Cada fila desliza a su página; ‹ o Escape vuelven al menú. -->
+         Cada fila desliza a su página; ‹ o Escape vuelven al menú. Datos, Novedades y
+         Reportar un problema también viven aquí, pero se abren desde el panel de la
+         inicial (openAccountPage) y vuelven a él. -->
     <div id="profileModal" class="modal hidden">
         <div class="modal-overlay"></div>
         <div class="modal-content">
@@ -512,29 +536,10 @@
                     <span class="settings-item-text"><strong>Cambiar contraseña</strong><small>Con la actual y una nueva</small></span>
                     <span class="settings-item-go" aria-hidden="true">›</span>
                 </button>
-                <button type="button" class="settings-item" data-open="export">
-                    <span class="settings-item-text"><strong>Descargar mis datos</strong><small>Todo lo que la app guarda de ti</small></span>
-                    <span class="settings-item-go" aria-hidden="true">›</span>
-                </button>
                 <button type="button" class="settings-item" data-open="delete">
                     <span class="settings-item-text"><strong>Borrar mi cuenta</strong><small>Irte 30 días o borrarla ya</small></span>
                     <span class="settings-item-go" aria-hidden="true">›</span>
                 </button>
-                <button type="button" class="settings-item" data-open="news">
-                    <span class="settings-item-text"><strong>Novedades</strong><small>Qué trajo cada versión</small></span>
-                    <span class="settings-item-go" aria-hidden="true">›</span>
-                </button>
-                <button type="button" class="settings-item" data-open="feedback">
-                    <span class="settings-item-text"><strong>Reportar un problema</strong><small>Cuéntanos qué falló</small></span>
-                    <span class="settings-item-go" aria-hidden="true">›</span>
-                </button>
-                <!-- Una página aparte, no del menú: se abre en otra pestaña -->
-                <a class="settings-item" id="profilePrivacy" href="/privacidad" target="_blank" rel="noopener">
-                    <span class="settings-item-text"><strong>Aviso de privacidad</strong><small>Qué datos guardamos y tus derechos</small></span>
-                    <span class="settings-item-go" aria-hidden="true">↗</span>
-                </a>
-                <p class="module-hint profile-settings-hint">Módulos, días festivos, pomodoro y tamaño del texto
-                    están en <strong>⚙️ Configuración</strong>.</p>
             </nav>
 
             <section class="settings-page" data-section="profile" data-title="Datos personales">
@@ -578,8 +583,8 @@
                 </form>
             </section>
 
-            <!-- Descargar mis datos (account.js, GET /api/auth/me/export) -->
-            <section class="settings-page" data-section="export" data-title="Descargar mis datos">
+            <!-- Datos: Descargar mis datos (account.js, GET /api/auth/me/export) -->
+            <section class="settings-page" data-section="export" data-title="Datos">
                 <div class="account-form">
                     <p class="module-hint">Un archivo con todo lo que esta app guarda de tu cuenta: tus datos personales,
                         hábitos y notas, tableros y tareas, tu tiempo, tus costos, tus reportes, los problemas que
@@ -588,13 +593,14 @@
                     <div id="exportError" class="form-error hidden" role="alert"></div>
                     <p class="account-status" id="exportStatus" role="status"></p>
                     <button type="button" class="submit-btn" id="exportBtn">Descargar mis datos</button>
+                    <p class="module-hint account-export-csv">Para una hoja de cálculo, Reportes exporta tu tiempo y tus hábitos en CSV, por periodo.</p>
                 </div>
             </section>
 
             <section class="settings-page" data-section="delete" data-title="Borrar mi cuenta">
                 <div class="account-form">
                     <p class="module-hint">Se borra todo: hábitos, tableros, tareas, tiempo, costos y reportes.
-                        Si quieres conservar algo, descárgalo antes: todo en <strong>Descargar mis datos</strong>, o tu tiempo y tus
+                        Si quieres conservar algo, descárgalo antes: todo en <strong>Datos</strong>, en el panel de tu inicial, o tu tiempo y tus
                         hábitos en CSV desde Reportes.</p>
                     <div class="account-choices" id="deleteChoices">
                         <button type="button" class="submit-btn btn-neutral" id="leaveLaterBtn">Irme 30 días</button>
@@ -664,7 +670,7 @@
     </div>
 
     <!-- Popup de Bienvenida / Configuración de Hábitos -->
-    <!-- ⚙️ Configuración (settings.js): un menú, y cada categoría en su página, que
+    <!-- Configuración (settings.js): un menú, y cada categoría en su página, que
          se desliza al tocarla (‹ vuelve). La primera vez, sin hábitos, abre directo
          en Hábitos como bienvenida. Los hábitos se guardan con su botón (el pie solo
          se ve en su página); lo demás, al tocarlo. -->
@@ -1374,7 +1380,7 @@
         <div class="modal-content config-modal" role="dialog" aria-modal="true" aria-labelledby="boardConfigTitle">
             <button class="modal-close" type="button" id="closeBoardConfigBtn" aria-label="Cerrar">&times;</button>
             <h2 class="modal-title" id="boardConfigTitle">Organizar</h2>
-            <!-- Las duraciones viven en ⚙️ Configuración › Pomodoro: esto lleva ahí -->
+            <!-- Las duraciones viven en Configuración › Pomodoro: esto lleva ahí -->
             <button type="button" class="config-pomo-open" id="configPomoOpen">
                 <span>⏱ Configurar pomodoro</span>
                 <span aria-hidden="true">›</span>

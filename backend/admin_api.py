@@ -279,7 +279,7 @@ def set_module_access(user_id: int, module: str, body: ModuleAccess, request: Re
         record_action(session, _admin(request), "module", user.id, {module: before}, {module: after})
         if after["allowed"] and not before["allowed"]:
             send_message(session, user.id, access_title(module),
-                         "Enciéndelo en ⚙️ Configuración › Módulos.")
+                         "Enciéndelo en Configuración › Módulos.")
     session.commit()
     return {"module": module, **after}
 

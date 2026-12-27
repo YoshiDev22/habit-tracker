@@ -39,10 +39,14 @@ La sesión dura **7 días**. Pasado ese plazo la app te devuelve a la pantalla d
 
 ## Tu perfil y el alias
 
-Arriba a la derecha, tu nombre aparece subrayado con puntitos. **Haz clic en él** para
-abrir *Mi perfil*: un menú con **Datos personales** (alias, nombre y apellido), **Cambiar
+Arriba a la derecha está tu inicial. **Tócala** y se abre un panel a un lado con todo lo de
+tu cuenta: *Mi perfil*, *Configuración*, *Datos*, *Novedades*, *Reportar un problema*, *Aviso
+de privacidad*, el tema (claro, oscuro o el del sistema; cambia al tocarlo) y *Cerrar sesión*.
+Se cierra con la **×**, con `Esc` o tocando fuera.
+
+*Mi perfil* es un menú con **Datos personales** (alias, nombre y apellido), **Cambiar
 contraseña** y **Borrar mi cuenta**. Toca una opción para entrar y **‹** (o `Esc`) para
-volver.
+volver. En *Datos* está **Descargar mis datos**: un archivo con todo lo que la app guarda de ti.
 
 Si no pones nada, la app te llama por la parte de tu correo anterior a la `@`, para no
 enseñar la dirección completa. El orden que sigue es:
@@ -51,8 +55,7 @@ enseñar la dirección completa. El orden que sigue es:
 alias → nombre → parte del correo antes de la @
 ```
 
-El correo completo sigue visible pasando el ratón por encima de tu nombre, y arriba del
-modal de perfil.
+El correo completo sale debajo de tu nombre, en ese panel, y arriba de *Mi perfil*.
 
 Guardar pregunta antes de aplicar el cambio, y si cierras el modal con algo editado sin
 guardar, también te pregunta si quieres salir de todos modos.
@@ -61,12 +64,12 @@ guardar, también te pregunta si quieres salir de todos modos.
 
 Después de una actualización, al entrar sale una ventana con lo nuevo de esa versión: las
 **nuevas funciones** y los **cambios**, cada una con dónde encontrarla. Sale una sola vez
-(si te saltaste varias versiones, las ves juntas). Para volver a verlas, **Mi perfil ›
-Novedades** las lista todas, la más nueva arriba.
+(si te saltaste varias versiones, las ves juntas). Para volver a verlas, toca tu
+inicial: **Novedades** las lista todas, la más nueva arriba.
 
 ### Reportar un problema
 
-Si algo no funciona, *Mi perfil › Reportar un problema*: cuenta qué estabas haciendo, qué
+Si algo no funciona, toca tu inicial y luego *Reportar un problema*: cuenta qué estabas haciendo, qué
 esperabas y qué pasó (al menos 10 caracteres). La casilla **Adjuntar detalles técnicos**
 viene marcada y enseña, tal cual, lo que se envía con tu texto: la versión de la app, la
 pestaña abierta, el tamaño de tu pantalla, tu navegador y los últimos errores de esta
@@ -94,7 +97,7 @@ tiempo, costos y reportes. Si quieres conservar algo, descárgalo antes desde Re
 
 ## Configuración
 
-El **⚙️** de la barra superior abre *Configuración*: un menú con todo lo que se ajusta.
+Toca tu inicial, arriba a la derecha, y luego *Configuración*: un menú con todo lo que se ajusta.
 Toca una categoría para entrar en ella, y **‹** (o `Esc`) para volver al menú. La primera
 vez, si aún no sigues ningún hábito, abre directo en *Hábitos*. Los hábitos se guardan con
 **Guardar Hábitos**; todo lo demás, al tocarlo.
@@ -168,7 +171,7 @@ La pestaña **Calendario** es la vista de inicio.
   pregunta con tus hábitos para marcarlos. Si sí lo hiciste, lo anotas ahí y recuperas la
   racha (o el escudo que se gastó). Se pregunta una sola vez por día.
 
-Para elegir qué hábitos sigues, sus colores y sus emojis, usa **⚙️ Configuración ›
+Para elegir qué hábitos sigues, sus colores y sus emojis, usa **Configuración ›
 Hábitos**.
 
 La lista de arriba son **solo los hábitos que sigues**. No hay un catálogo mezclado con
@@ -223,7 +226,7 @@ está en [docs/referencias.md](docs/referencias.md).
 - **Escudos 🛡️**: cada 7 días de racha ganas uno, y puedes tener 2. Si un día no anotas
   nada (y no es de descanso ni de vacaciones), se gasta uno solo y la racha sigue. Si
   después anotas ese día, el escudo vuelve. Sin escudos, un día vacío corta la racha.
-- **Vacaciones**: en ⚙️ Configuración › Días y horario, elige **Desde** y **Hasta** y pulsa
+- **Vacaciones**: en Configuración › Días y horario, elige **Desde** y **Hasta** y pulsa
   **Programar pausa**. Se guarda al momento.
   - Empieza hoy o después, nunca en días pasados (para un día que ya pasó están los
     escudos y "¿Olvidaste anotar ayer?").
@@ -325,7 +328,7 @@ y el tablero se actualiza al cerrar.
 El **⚙** junto al nombre del tablero. Aquí se ordena todo lo que usan las tarjetas. Cada
 cambio se guarda al hacerlo, y si algo no se puede, la app te dice por qué.
 
-- **⏱ Configurar pomodoro**: arriba del todo. Lleva a **⚙️ Configuración › Pomodoro**,
+- **⏱ Configurar pomodoro**: arriba del todo. Lleva a **Configuración › Pomodoro**,
   con las duraciones del enfoque y los descansos (ver [Pomodoro y cronómetro](#pomodoro-y-cronómetro)).
 - **Tableros**: escribe sobre el nombre para cambiarlo. **Archivar** lo esconde sin perder
   nada, y bajo *Archivados* tienes **Restaurar**. El **×** lo borra, pero solo si está
@@ -378,7 +381,7 @@ proyecto en un grupo, en **✎ Editar** elige el **Grupo**; *Sin grupo* lo saca.
 - Un solo nivel: un grupo no va dentro de otro, y un proyecto va en un solo grupo.
 - Archivar un grupo no archiva sus proyectos, y eliminarlo los deja sin grupo.
 
-**Costeo (plan Maker)**: si tu cuenta tiene el plan Maker y lo enciendes en *⚙️ Configuración ›
+**Costeo (plan Maker)**: si tu cuenta tiene el plan Maker y lo enciendes en *Configuración ›
 Módulos*, la ficha de cada proyecto trae una tarjeta **Costeo**: tipo
 (personal, producto o servicio), moneda, cliente, tarifa por hora, precio y presupuesto (en
 dinero, en horas o los dos). Cada dato se guarda al cambiarlo. La tarjeta calcula:
@@ -628,7 +631,7 @@ extra se quede sin registrar por no haber oído el aviso.
 ### Pomodoro
 
 - **Enfoque** dura 25 minutos, y los descansos 5 y 15. **Puedes cambiarlos** en
-  **⚙️ Configuración › Pomodoro** (también desde *⚙ Organizar*). Un pomodoro que ya corre termina con la
+  **Configuración › Pomodoro** (también desde *⚙ Organizar*). Un pomodoro que ya corre termina con la
   duración con la que empezó.
 - Al terminar un enfoque, la barra te ofrece **descanso corto o largo**. Los descansos
   solo se inician desde ahí y no cuentan como trabajo.
@@ -671,7 +674,7 @@ la tarea y al tiempo de hoy.
 
 ## Corregir o borrar un registro
 
-**La campanita 🔔**, arriba junto al ⚙️, es tu centro de avisos. El número rojo dice cuántos
+**La campanita 🔔**, arriba junto a tu inicial, es tu centro de avisos. El número rojo dice cuántos
 piden tu atención. Tócala y los verás en tres grupos:
 
 - **Pendientes**, algo por hacer:
@@ -729,7 +732,7 @@ Debería cambiar al instante al guardar. Si no, recarga con `Ctrl + F5`.
 Sí, el diseño se adapta y se cambia de pestaña deslizando el dedo. También se puede
 instalar: desde el navegador, "Agregar a la pantalla de inicio" (o "Instalar app" en la
 computadora), y se abre como una aplicación. Si el texto se ve pequeño, agrándalo en
-*⚙️ Configuración › Accesibilidad › Tamaño del texto*.
+*Configuración › Accesibilidad › Tamaño del texto*.
 
 **En el teléfono todo se ve diminuto, como si fuera la versión de computadora.**
 El navegador está en modo **"Sitio para ordenador"** (o "Versión de escritorio"): dibuja la

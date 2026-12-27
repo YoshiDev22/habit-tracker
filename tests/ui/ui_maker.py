@@ -83,7 +83,7 @@ async def main():
         await asyncio.sleep(0.3)
 
         # Plegada, la barra es la campanita y la inicial (con el contorno del plan);
-        # el resto sale al tocar la inicial
+        # el resto sale en el panel, al tocar la inicial
         st = await b.js("""(() => {
             const avatar = document.getElementById('userMenuBtn');
             const title = document.querySelector('.app-brand-title').getBoundingClientRect();
@@ -98,7 +98,7 @@ async def main():
         # La etiqueta MKR, pegada al nombre y un poco abajo (subíndice)
         st = await b.js("""(() => {
             const badge = document.getElementById('planBadge');
-            const name = document.getElementById('userEmail').getBoundingClientRect();
+            const name = document.getElementById('userName').getBoundingClientRect();
             const r = badge.getBoundingClientRect();
             return {shown: !badge.hidden && r.width > 0, text: badge.textContent,
                     gap: Math.round(r.left - name.right), lower: r.bottom > name.bottom};
@@ -125,7 +125,7 @@ async def main():
         })()""")
         check(st["menu"] and st["gap"] >= 0, f"on a phone the title does not run under the bar ({st})")
         await b.js("document.getElementById('userMenuBtn').click()")
-        await b.js("document.querySelector('.app-brand-title').click()")
+        await b.js("document.getElementById('userMenuOverlay').click()")
         check(await b.js("document.getElementById('userMenu').hidden"), "touching outside folds the menu")
 
         await open_overview()

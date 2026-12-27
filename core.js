@@ -188,7 +188,7 @@ function setThemePref(pref) {
     }
 }
 
-// Aplica el tema; el botón del tema (#themeToggle) solo existe en la app
+// Aplica el tema; el renglón del tema (#themeToggle) solo existe en la app
 function applyTheme(pref) {
     const dark = pref === 'dark' || (pref === 'system' && getSystemPrefersDark());
     const root = document.documentElement;
@@ -201,10 +201,8 @@ function applyTheme(pref) {
     }
     const themeToggleBtn = document.getElementById('themeToggle');
     if (themeToggleBtn) {
-        themeToggleBtn.textContent = THEME_ICONS[pref];
-        const label = `Tema: ${THEME_LABELS[pref]}`;
-        themeToggleBtn.title = label;
-        themeToggleBtn.setAttribute('aria-label', label);
+        document.getElementById('themeValue').textContent = `${THEME_ICONS[pref]} ${THEME_LABELS[pref]}`;
+        themeToggleBtn.setAttribute('aria-label', `Tema: ${THEME_LABELS[pref]}`);
     }
 }
 

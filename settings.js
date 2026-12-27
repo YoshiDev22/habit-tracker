@@ -1,5 +1,5 @@
 // ============================================
-// ⚙️ Configuración
+// Configuración
 // ============================================
 //
 // Un solo modal (#habitsSetupModal): primero un menú (Hábitos, Días y horario,

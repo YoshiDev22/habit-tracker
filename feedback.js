@@ -1,8 +1,8 @@
 // ============================================
-// Reportar un problema (Mi perfil, 1.27)
+// Reportar un problema (el panel de la inicial, 1.27)
 // ============================================
 //
-// Una página del menú de Mi perfil: un texto (10 a 2000 caracteres) y, si el
+// Una página del modal de Mi perfil: un texto (10 a 2000 caracteres) y, si el
 // usuario lo deja encendido, detalles técnicos que ve tal cual antes de
 // enviarlos: versión, pestaña abierta, pantalla, navegador y los últimos
 // errores de la consola de esta sesión. POST /api/feedback lo guarda y se lee
@@ -70,14 +70,13 @@ function refreshFeedbackCount() {
     feedbackCount.textContent = `${feedbackText.value.length} / ${feedbackText.maxLength}`;
 }
 
-// Al abrir la página (la fila del menú de Mi perfil), con los datos de este momento
-document.getElementById('profileMenu').addEventListener('click', (event) => {
-    if (!event.target.closest('[data-open="feedback"]')) return;
+// Al abrir la página (account.js), con los datos de este momento
+function openFeedbackPage() {
     feedbackStatus.textContent = '';
     feedbackError.classList.add('hidden');
     refreshFeedbackPreview();
     setTimeout(() => feedbackText.focus(), 0);
-});
+}
 
 feedbackDetailsOn.addEventListener('change', refreshFeedbackPreview);
 feedbackText.addEventListener('input', refreshFeedbackCount);

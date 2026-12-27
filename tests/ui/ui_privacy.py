@@ -48,17 +48,16 @@ async def main():
               f"the notice opens without a session and fits a phone ({st})")
         await b.shot("privacy_page", full=True)
 
-        # Con sesión: Mi perfil › Aviso de privacidad abre la página en otra pestaña
+        # Con sesión: el panel de la inicial › Aviso de privacidad abre la página en otra pestaña
         await b.goto(BASE + "/api/health")
         await b.js(f"localStorage.setItem('access_token', {json.dumps(token)})")
         await b.goto(BASE + "/", wait=2.5)
         await b.js("document.getElementById('habitsSetupModal').classList.add('hidden')")
-        await b.js("document.getElementById('userEmail').click()")
-        await b.wait_for("!document.getElementById('profileModal').classList.contains('hidden')")
+        await b.js("document.getElementById('userMenuBtn').click()")
         st = await b.js("""(() => { const row = document.getElementById('profilePrivacy');
             return {href: row.getAttribute('href'), target: row.target, visible: row.offsetHeight > 0}; })()""")
         check(st == {"href": "/privacidad", "target": "_blank", "visible": True},
-              f"Mi perfil has a row that opens the notice in a new tab ({st})")
+              f"the drawer has a row that opens the notice in a new tab ({st})")
         await b.shot("privacy_profile", full=False)
     finally:
         await b.close()

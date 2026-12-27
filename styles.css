@@ -1757,7 +1757,7 @@ a.settings-item { text-decoration: none; color: inherit; }
 }
 
 /* User Bar: a la altura del título, a la derecha. Solo la campanita y la
-   inicial; lo demás se despliega al tocar la inicial (#userMenu). */
+   inicial; lo demás, en el panel que abre la inicial (#userMenu). */
 .user-bar {
     position: absolute;
     top: 16px;
@@ -1794,63 +1794,153 @@ a.settings-item { text-decoration: none; color: inherit; }
     outline-offset: 2px;
 }
 
-.user-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    min-width: 220px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background: var(--bg-surface);
-    border-radius: 12px;
-    box-shadow: var(--shadow-lg);
-}
-
-.user-menu[hidden] {
-    display: none;
-}
-
-.user-menu-icons {
-    display: flex;
-    gap: 4px;
-}
-
-.user-menu-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.user-menu .app-version {
-    margin: 0;
-}
-
 .user-bar.hidden {
     display: none;
 }
 
-#userEmail {
+/* El panel lateral de la inicial: sale del lado donde está, a la derecha, sobre todo lo
+   demás (misma altura que un modal; el confirm va encima) */
+.account-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.account-drawer[hidden] {
+    display: none;
+}
+
+.account-drawer-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-overlay);
+}
+
+.account-drawer-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(340px, 86vw);
+    height: 100%;
+    overflow-y: auto;
+    padding: calc(18px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    background: var(--bg-surface);
+    border-radius: 22px 0 0 22px;
+    box-shadow: var(--shadow-xl);
+    animation: account-drawer-in 0.2s ease-out;
+}
+
+.account-drawer-panel:focus {
+    outline: none;
+}
+
+@keyframes account-drawer-in {
+    from { transform: translateX(32px); opacity: 0.6; }
+    to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-drawer-panel { animation: none; }
+}
+
+.account-drawer-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 0 16px 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.account-drawer-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    font-size: 1.2rem;
+    cursor: default;
+}
+
+.account-drawer-who {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.account-drawer-who small {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.account-drawer-close {
+    flex: none;
+    align-self: flex-start;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.account-drawer-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+}
+
+.account-drawer-foot {
+    margin-top: auto;
+    padding-bottom: 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.account-drawer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-drawer-item:hover,
+.account-drawer-item:focus-visible,
+.account-drawer-close:hover {
+    background: var(--bg-hover);
+}
+
+.account-drawer-value,
+.account-drawer-item [aria-hidden] {
     color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
-/* El nombre abre el perfil, pero se sigue leyendo como texto, no como botón */
-.user-label-btn {
-    padding: 0;
-    background: none;
-    border: none;
-    font-family: inherit;
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-underline-offset: 3px;
+.account-drawer .app-version {
+    margin: 8px 12px 0;
 }
 
-.user-label-btn:hover {
-    color: var(--text-primary);
+.account-export-csv {
+    margin: 14px 0 0;
 }
 
 .user-name-wrap {
@@ -1883,23 +1973,7 @@ a.settings-item { text-decoration: none; color: inherit; }
     display: none;
 }
 
-.logout-btn {
-    padding: 8px 16px;
-    background: var(--bg-hover);
-    color: var(--text-secondary);
-    border: none;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.logout-btn:hover {
-    background: var(--border-color);
-    color: var(--text-primary);
-}
-
-/* Settings button (también usado por el toggle de tema) */
+/* Icon buttons of the bar (the bell) */
 .settings-btn {
     background: none;
     border: none;
@@ -6178,11 +6252,6 @@ button.day-log-date:focus-visible {
     margin-top: 10px;
 }
 
-.profile-settings-hint {
-    margin-top: 16px;
-    text-align: center;
-}
-
 /* ============================================
    Días festivos y huso horario (workdays.js)
    ============================================ */
@@ -6621,10 +6690,6 @@ button.day-log-date:focus-visible {
 /* Mi perfil: menú de desglose (drilldown.js); páginas de la cuenta (account.js) */
 #profileModal .settings-page {
     margin-top: 6px;
-}
-
-#profileModal .settings-menu .profile-settings-hint {
-    margin-top: 14px;
 }
 
 .account-check {
