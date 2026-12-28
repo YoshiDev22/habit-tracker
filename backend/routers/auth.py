@@ -1,5 +1,7 @@
 import os
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from typing import Union
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
@@ -9,6 +11,8 @@ from backend.models import User, UserModule
 from backend.modules import MODULES, resolve as resolve_module
 from backend.schemas import (UserCreate, UserUpdate, UserResponse, ModuleState, ModuleUpdate, Token, POMODORO_FIELDS,
                              PasswordChange, AccountDelete, DeletionScheduled, DELETE_CONFIRMATION)
+from backend.schemas import AuthOptions, EmailConfirm, PasswordForgot, PasswordReset, RegisterPending
+from backend import account_email, mailer
 from backend.auth import (
     verify_password, 
     get_password_hash, 
@@ -72,20 +76,44 @@ def user_response(session: Session, user: User) -> UserResponse:
     return response
 
 
-@router.post("/register", response_model=UserResponse)
-def register(user: UserCreate, request: Request, session: Session = Depends(get_session)):
-    """
-    Registra un nuevo usuario
-    """
+@router.get("/options", response_model=AuthOptions)
+def auth_options():
+    """Público: qué puede ofrecer la pantalla de entrar en esta instancia."""
+    return AuthOptions(email=mailer.is_configured())
+
+
+def _ensure_registration_open() -> None:
     if not registration_open():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="El registro de cuentas nuevas está cerrado."
         )
 
+
+@router.post("/register", response_model=Union[UserResponse, RegisterPending],
+             responses={202: {"model": RegisterPending, "description": "Falta confirmar el correo"}})
+def register(user: UserCreate, request: Request, response: Response, background: BackgroundTasks,
+             session: Session = Depends(get_session)):
+    """
+    Registra un nuevo usuario. Con el correo configurado (backend/mailer.py) la cuenta
+    todavía no existe: 202, y nace en /confirm con el enlace que llega por correo. Esa
+    respuesta es la misma si el correo ya tenía cuenta: lo sabe solo su dueño.
+    """
+    _ensure_registration_open()
+
     ip = ratelimit.client_ip(request)
     _ensure_allowed(ratelimit.registrations, ip, "Se crearon demasiadas cuentas desde esta conexión.",
                     "register_blocked")
+
+    if mailer.is_configured():
+        if not mailer.valid_address(user.email):
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="El email no es válido")
+        # Aquí cuenta cada intento: si solo contaran los correos nuevos, el límite los delataría
+        ratelimit.registrations.hit(ip)
+        profile = {field: clean_optional(getattr(user, field)) for field in ("display_name", "first_name", "last_name")}
+        background.add_task(account_email.request_registration, user.email, get_password_hash(user.password), profile, ip)
+        response.status_code = status.HTTP_202_ACCEPTED
+        return RegisterPending(email=user.email)
 
     # Verificar si el email ya existe
     db_user = session.exec(select(User).where(User.email == user.email)).first()
@@ -116,6 +144,70 @@ def register(user: UserCreate, request: Request, session: Session = Depends(get_
     return user_response(session, new_user)
 
 
+LINK_SPENT = "Este enlace ya no sirve: caducó o ya se usó."
+
+
+@router.post("/confirm", response_model=Token)
+def confirm_email(body: EmailConfirm, request: Request, session: Session = Depends(get_session)):
+    """
+    El enlace del correo de registro: con la contraseña que se eligió, crea la cuenta y
+    entra. Sin ella, quien reciba un correo que no pidió crearía la cuenta de otra persona.
+    """
+    _ensure_registration_open()
+    ip = ratelimit.client_ip(request)
+    _ensure_allowed(ratelimit.failed_logins, ip, "Demasiados intentos fallidos.", "login_blocked")
+    pending = account_email.pending_by_token(session, body.token)
+    if pending is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"{LINK_SPENT} Si ya confirmaste tu correo, inicia sesión; si no, crea tu cuenta otra vez.")
+    if not verify_password(body.password, pending.hashed_password):
+        ratelimit.failed_logins.hit(ip)
+        security_log.record("login_failed", ip)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="No es la contraseña que elegiste al crear la cuenta")
+    try:
+        user = account_email.confirm(session, pending)
+    except IntegrityError:
+        # Otro enlace del mismo correo se confirmó a la vez
+        session.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"{LINK_SPENT} Inicia sesión.")
+    security_log.record("register", ip, user.id)
+    return {"access_token": token_for(user), "token_type": "bearer"}
+
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(body: PasswordForgot, request: Request, background: BackgroundTasks):
+    """
+    Pide el enlace para elegir otra contraseña. Responde siempre lo mismo, exista o no la
+    cuenta: se busca después de responder.
+    """
+    if not mailer.is_configured():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Esta instalación no puede enviar correos.")
+    ip = ratelimit.client_ip(request)
+    _ensure_allowed(ratelimit.recoveries, ip, "Pediste demasiados correos.", "reset_blocked")
+    ratelimit.recoveries.hit(ip)
+    background.add_task(account_email.request_reset, body.email.strip(), ip)
+    return {"sent": True}
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(body: PasswordReset, request: Request, session: Session = Depends(get_session)):
+    """
+    Cambia la contraseña con el enlace del correo y cierra todas las sesiones abiertas. No
+    inicia sesión: se entra con la nueva.
+    """
+    user = account_email.user_for_reset(session, body.token)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"{LINK_SPENT} Pide otro.")
+    user.hashed_password = get_password_hash(body.new_password)
+    user.token_version = (user.token_version or 0) + 1
+    session.add(user)
+    session.commit()
+    security_log.record("password_reset", ratelimit.client_ip(request), user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 INACTIVE_MESSAGE = "Tu cuenta está desactivada; escríbenos si crees que es un error."
 
 
@@ -144,6 +236,13 @@ def login(
     # Buscar usuario por email
     user = session.exec(select(User).where(User.email == form_data.username)).first()
     
+    if user is None and account_email.waiting_to_confirm(session, form_data.username, form_data.password):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Falta confirmar tu correo: abre el enlace que te enviamos. Si no te llegó, crea tu cuenta otra vez "
+                   "y te mandamos otro."
+        )
+
     if not user or not verify_password(form_data.password, user.hashed_password):
         ratelimit.failed_logins.hit(ip)
         # Con la cuenta si existe: ver que alguien prueba contraseñas contra una en concreto

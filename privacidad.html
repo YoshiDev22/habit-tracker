@@ -6,7 +6,7 @@
     <title>Aviso de privacidad · Habit Tracker</title>
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
     <!-- Plantilla: backend/privacy.py llena las llaves dobles con los datos de esta
-         instancia (backend/.env) y quita los bloques backups, proxy e ai que no apliquen.
+         instancia (backend/.env) y quita los bloques backups, proxy, mail, mailkeep e ai que no apliquen.
          El texto describe lo que hace el código; quién responde es de cada instancia. -->
     <script>
     // El mismo arranque de tema y tamaño de texto que index.html, antes de los estilos
@@ -79,12 +79,14 @@
     <h2>Quién más los trata</h2>
     <p>Nadie los usa para sí. Los tratan por nuestra cuenta: {{HOSTING}}, donde vive la app<!--backups-->;
         {{BACKUPS}}, donde se guardan las copias de respaldo<!--/backups--><!--proxy-->;
-        {{PROXY}}, que la protege y ve tu IP<!--/proxy--><!--ai-->; y, solo si enciendes la IA para tus
+        {{PROXY}}, que la protege y ve tu IP<!--/proxy--><!--mail-->; {{MAIL}}, que recibe tu dirección de correo para enviarte los
+        mensajes de tu cuenta (confirmarla y recuperar tu contraseña), nunca publicidad<!--/mail--><!--ai-->; y, solo si enciendes la IA para tus
         reportes, {{AI}}, que recibe las cifras del reporte y los nombres de tus proyectos, hábitos, etiquetas,
         tareas y gastos, tus notas y tu horario. Nunca recibe tu correo ni tu nombre<!--/ai-->.</p>
 
     <h2>Cuánto tiempo</h2>
-    <p>Mientras tengas tu cuenta. Los eventos de seguridad, el registro del servidor y las copias de respaldo se
+    <p>Mientras tengas tu cuenta.<!--mailkeep--> Si te registras y no confirmas tu correo, lo que escribiste se borra a
+        los dos días.<!--/mailkeep--> Los eventos de seguridad, el registro del servidor y las copias de respaldo se
         borran a los 30 días. Si borras tu cuenta, todo lo tuyo se borra al momento (o a los 30 días, si eliges
         «Irme 30 días»); en las copias de respaldo desaparece a los 30 días. Solo queda la nota de los cambios
         hechos a tu cuenta desde la administración, sin tu correo.</p>

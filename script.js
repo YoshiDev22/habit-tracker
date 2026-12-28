@@ -82,6 +82,7 @@ function showMainApp() {
 function hideAllModals() {
     hideModal(loginModal);
     hideModal(registerModal);
+    hideModal(document.getElementById('mailModal'));
     hideModal(profileModal);
 }
 
@@ -226,12 +227,18 @@ async function handleRegister(event) {
     }
 
     try {
-        const user = await register(email, password, {
+        const profile = {
             display_name: document.getElementById('registerDisplayName').value,
             first_name: document.getElementById('registerFirstName').value,
             last_name: document.getElementById('registerLastName').value
-        });
-        
+        };
+        const user = await register(email, password, profile);
+        if (user.pending) {
+            // Con el correo configurado la cuenta nace al abrir el enlace (auth-mail.js)
+            showRegisterSent(email, () => register(email, password, profile));
+            return;
+        }
+
         // Después de registro exitoso, hacer login automáticamente
         const tokenData = await login(email, password);
         saveToken(tokenData.access_token);

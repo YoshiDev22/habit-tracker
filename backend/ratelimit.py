@@ -72,6 +72,10 @@ failed_logins = SlidingWindow(limit=10, window=15 * 60)
 # Cuentas creadas: 5 por hora por IP. Frena el registro en masa sin estorbar
 # a quien crea una cuenta de prueba.
 registrations = SlidingWindow(limit=5, window=60 * 60)
+# Recovery mails asked for, by IP, and mails to one address, whoever asks for them: so the
+# app cannot be used to flood someone's mailbox (backend/account_email.py)
+recoveries = SlidingWindow(limit=5, window=60 * 60)
+mails = SlidingWindow(limit=3, window=60 * 60)
 # Descargar mis datos: 5 al día por cuenta. Arma la cuenta entera, y nadie
 # necesita bajarla más seguido
 exports = SlidingWindow(limit=5, window=24 * 60 * 60)
@@ -97,4 +101,6 @@ def reset_all() -> None:
     """Para las pruebas: cada una empieza sin intentos contados."""
     failed_logins.reset()
     registrations.reset()
+    recoveries.reset()
+    mails.reset()
     exports.reset()

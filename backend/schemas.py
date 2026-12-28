@@ -103,6 +103,32 @@ class PasswordChange(SQLModel):
     logout_others: bool = True      # cerrar la sesión en los otros dispositivos
 
 
+class RegisterPending(SQLModel):
+    """With mail configured, signing up answers this whether or not the address has an account"""
+    pending: bool = True
+    email: str
+
+
+class EmailConfirm(SQLModel):
+    """The link in the mail plus the password chosen when signing up"""
+    token: str = Field(min_length=1, max_length=200)
+    password: str = Field(max_length=128)
+
+
+class PasswordForgot(SQLModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class PasswordReset(SQLModel):
+    token: str = Field(min_length=1, max_length=1000)
+    new_password: str = Field(min_length=6, max_length=128)
+
+
+class AuthOptions(SQLModel):
+    """What the login screen can offer in this instance"""
+    email: bool      # it can send mail: confirming the address and recovering the account
+
+
 DELETE_MODES = ("later", "now")
 DELETE_CONFIRMATION = "BORRAR"
 

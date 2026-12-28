@@ -63,6 +63,8 @@ habit-tracker/
 │   ├── models.py          # Tablas (ver Modelo de datos)
 │   ├── schemas.py         # Esquemas Pydantic/SQLModel de request/response
 │   ├── auth.py            # Hashing, JWT (create/verify), get_current_user, lee SECRET_KEY
+│   ├── mailer.py          # Enviar un correo por SMTP; sin configurar, la app funciona sin correo
+│   ├── account_email.py   # Registro por confirmar y recuperar la contraseña, con sus enlaces
 │   ├── dates.py           # resolve_client_today(): el "hoy" del usuario, no el del servidor (UTC)
 │   ├── boards.py          # ensure_user_setup(): "Sin asignar" y relleno perezoso de columnas
 │   ├── ratelimit.py       # Límite de intentos en memoria (login y registro), por IP
@@ -119,6 +121,7 @@ habit-tracker/
 │   ├── grant_module.py    # Da o quita a una cuenta el acceso a un módulo (plan maker)
 │   ├── generate_reports.py # Reportes automáticos: lo dispara el timer de systemd
 │   ├── purge_accounts.py  # Borra las cuentas con el borrado programado vencido (mismo timer)
+│   ├── send_test_mail.py  # Revisa la configuración del correo y manda uno de prueba
 │   ├── announce.py        # Publica un aviso para todas las cuentas (mantenimiento): --list, --end
 │   └── admin_dev.py       # El panel en tu máquina, sin Access (llave temporal, solo 127.0.0.1)
 ├── deploy/                # Plantillas genéricas del .service y el .timer de los reportes
@@ -128,6 +131,7 @@ habit-tracker/
 ├── styles.css             # Todo el CSS, con variables de tema en :root / [data-theme]
 ├── core.js                # Lo compartido por las dos páginas: token, apiFetch, modales, confirm, tema, dinero y tablas
 ├── script.js              # Núcleo de la app: auth, hooks, perfil, módulos
+├── auth-mail.js           # Lo que va por correo: confirmar la cuenta y recuperar la contraseña
 ├── habits.js              # Hábitos: calendario, racha, configuración, vacaciones
 ├── projects.js            # Tabs con swipe, vista Lista (proyectos y tareas), menú y borrado de proyecto
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar" (tableros, columnas, etiquetas)
@@ -228,7 +232,8 @@ Tablas en `backend/models.py`: `User`, `UserModule`, `HabitEntry`, `Habit`, `Str
 `PomodoroSession`, y las del tablero: `Board`, `BoardColumn`, `Tag`,
 `TaskTag`, `TaskChecklistItem`, `TaskComment`. Todas cuelgan de `users.id` con un `user_id`
 (el dueño). **Toda query filtra por `current_user.id`**, nunca solo por el id del recurso —
-es lo único que separa los datos entre usuarios.
+es lo único que separa los datos entre usuarios. La excepción es `PendingRegistration`: un registro por
+confirmar, que todavía no es de nadie.
 
 Cómo encaja el tablero:
 
@@ -440,12 +445,29 @@ Lo que no se ve en Swagger:
   tabla con `user_id`) más la fila del usuario sin `hashed_password` ni `token_version`, así que
   una tabla nueva sale sola; `test_data_export.py` exige que coincida con lo que se borra. 5 al
   día por cuenta (`ratelimit.exports`, en memoria), con el evento `export_limit`.
+- **Cuentas con correo** (BACKLOG 26; `backend/mailer.py`, `backend/account_email.py`, `auth-mail.js`):
+  confirmar el correo al registrarse y recuperar la contraseña. **Solo si la instancia puede enviar
+  correos** (`SMTP_HOST`, `MAIL_FROM` y `APP_URL` en `.env`, cualquier servicio SMTP, `smtplib` sin
+  dependencias): sin eso, o a medias (`mailer.problems()`), todo sigue como antes y `GET /api/auth/options`
+  le dice a la pantalla que no ofrezca "¿Olvidaste tu contraseña?". `scripts/send_test_mail.py --to`
+  lo comprueba. **Un correo sin confirmar no es una cuenta**: `POST /register` responde 202 y deja una fila
+  en `pending_registrations` (48 h; las vencidas las borra el siguiente registro o `purge_accounts.py`), y
+  el usuario nace en `POST /confirm` con el enlace **y** la contraseña elegida, para que quien reciba un
+  correo que no pidió no confirme la cuenta de otro. Por eso `users` no cambia y las cuentas de antes entran
+  igual. **Ninguna respuesta dice si un correo tiene cuenta**: registro y `POST /forgot-password`
+  contestan siempre lo mismo y buscan **después de responder** (`BackgroundTasks`), y el login compara un
+  hash también cuando no hay cuenta. `POST /reset-password` cierra todas las sesiones (`token_version`); su
+  enlace es un JWT de 1 h con una huella de la contraseña actual (sirve una vez, sin tabla) y **sin `sub`**, para
+  que no valga como sesión. El token va tras el `#`, que el navegador no manda al servidor, y la dirección sale
+  de `APP_URL`, nunca del `Host` de la petición. Límites: 5 por hora por IP (`recoveries`,
+  `registrations`: aquí cuenta cada intento) y 3 correos por hora por buzón (`mails`, en silencio). Eventos
+  `reset_blocked`, `password_reset` y `mail_failed`. En las pruebas, `tests/smtp_stub.py` es el servidor.
 - **Aviso de privacidad** (1.28, BACKLOG 39; plan en `docs/specs/aviso-privacidad.md`):
   `GET /privacidad`, pública, la arma `backend/privacy.py` con `privacidad.html`. **El texto dice
   lo que hace el código** (igual para cualquier instalación) y **los datos de la instancia van
   en `.env`**, nunca en el repo: `PRIVACY_EMAIL` (el responsable y los derechos ARCO; sin él, un
   recuadro dice que falta), `PRIVACY_HOSTING`, y opcionales `PRIVACY_BACKUPS` (dónde más viven las
-  copias de respaldo), `PRIVACY_PROXY` y `PRIVACY_AI` (sin
+  copias de respaldo), `PRIVACY_PROXY`, `PRIVACY_MAIL` y `PRIVACY_AI` (sin
   ellos, sus frases no salen; con IA configurada y sin nombre, sale genérico). Todo escapado.
   `UPDATED` en `privacy.py` es la fecha del aviso: cambia en el mismo commit que el texto, y un
   cambio se avisa con 📢. Enlaces: la línea de `#registerPrivacy` justo antes de "Crear Cuenta",
@@ -817,6 +839,7 @@ orden importa** (`finance.html` carga los suyos: `core.js`, `drilldown.js`, `fin
 <script src="core.js"></script>     <!-- primero: token, apiFetch, modales, confirm, tema, dinero y tablas pegadas -->
 <script src="script.js"></script>   <!-- define los hooks, currentUser y el perfil -->
 <script src="feedback.js"></script> <!-- segundo: oye los errores desde el principio (Reportar un problema) -->
+<script src="auth-mail.js"></script> <!-- lee el enlace de un correo (#confirm=, #reset=) y lo quita de la barra -->
 <script src="drilldown.js"></script> <!-- createDrillDown(): solo una función, la usan los menús -->
 <script src="habits.js"></script>   <!-- sus hooks de datos van antes que los demás -->
 <script src="projects.js"></script> <!-- define projectsState y projectsChangedHooks -->

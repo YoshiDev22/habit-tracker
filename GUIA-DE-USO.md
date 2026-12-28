@@ -33,7 +33,13 @@ Producción: https://habits.yoshidev22.com
 2. Correo y contraseña (mínimo 6 caracteres) son obligatorios.
 3. **Alias, Nombre y Apellido son opcionales.** El alias es lo que la app usa para
    llamarte, y sirve para que tu correo no aparezca entero en pantalla.
-4. Al crear la cuenta entras directamente, sin tener que iniciar sesión aparte.
+4. Te llega un correo con un enlace: ábrelo y escribe la contraseña que elegiste. Así se crea tu
+   cuenta y entras. Vale 48 horas; si no llega, busca en correo no deseado o pulsa **Enviar otra vez**.
+   (Si la instalación no envía correos, entras directamente.)
+
+**¿Olvidaste tu contraseña?** En *Iniciar Sesión*, pulsa **¿Olvidaste tu contraseña?** y escribe tu correo.
+El enlace que te llega vale una hora y sirve una vez. Al cambiarla se cierran tus sesiones en todos los
+dispositivos.
 
 La sesión dura **7 días**. Pasado ese plazo la app te devuelve a la pantalla de acceso.
 
