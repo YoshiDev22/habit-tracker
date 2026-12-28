@@ -1,7 +1,7 @@
 """Finanzas personales (épica 37, fase 1): el módulo, cuentas, categorías,
 movimientos, fijos y el periodo. test_finance.py es otra cosa: el costeo de
 proyectos del plan maker."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from sqlmodel import Session, select
 
@@ -10,9 +10,10 @@ from backend.finance import (DEFAULT_CATEGORIES, card_statement, cut_on_or_after
                              generate_due, installment_parts)
 from backend.models import FinAccount, FinRecurring, User
 from backend.series import occurrence, period_bounds
+from conftest import account_today
 from test_modules import grant
 
-TODAY = date.today()
+TODAY = account_today()
 
 
 def finance_on(api, email):
@@ -879,3 +880,24 @@ def test_budget(api):
     assert [g["name"] for g in after["groups"]] == ["Gustos", "Ahorro y deudas", "Dar"]
     assert sorted(i["name"] for i in after["items"]) == ["Internet", "Sueldo"]
     api.call("DELETE", f"{url}/items/{salary['id']}", expect=204)
+
+
+def test_today_is_the_account_day_and_not_the_server_one(api, monkeypatch):
+    # The server is on UTC: at 19:30 in Mexico its date is already tomorrow's. Pinned here so
+    # that it is checked at any hour, not only when the suite happens to run at night
+    from backend import reports
+
+    class Night(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 28, 1, 30, tzinfo=timezone.utc).astimezone(tz)
+
+    setup(api)
+    uid = user_id("dinero@test.com")
+    monkeypatch.setattr(reports, "datetime", Night)
+    with Session(engine) as session:
+        user = session.get(User, uid)
+        assert reports.local_today(session, user) == date(2026, 12, 27)
+    api.call("PUT", "/api/days/settings", {"timezone": "Asia/Tokyo"}, expect=200)
+    with Session(engine) as session:
+        assert reports.local_today(session, session.get(User, uid)) == date(2026, 12, 28)

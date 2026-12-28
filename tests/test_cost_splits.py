@@ -6,9 +6,10 @@ from sqlmodel import Session, select
 from backend.database import engine
 from backend.models import ProjectCost, RecurringCost, User
 from backend.recurring_costs import generate_due, occurrence
+from conftest import account_today
 from test_finance import maker_on
 
-TODAY = date.today()
+TODAY = account_today()
 
 
 def setup(api, email="reparto@test.com"):

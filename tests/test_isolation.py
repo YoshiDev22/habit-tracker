@@ -6,6 +6,8 @@ siquiera se entera de que existen).
 """
 from datetime import date, timedelta
 
+from conftest import account_today
+
 
 def mine(seeded):
     api = seeded["api"]
@@ -191,7 +193,7 @@ def test_personal_finance(seeded):
     _, t = api.call("POST", "/api/finance/transactions", tx(mine, 23000, "Tacos", cat), expect=201)
     _, rc = api.call("POST", "/api/finance/recurring", {
         "account_id": mine["id"], "category_id": cat["id"], "concept": "Renta", "amount_cents": 100,
-        "start_date": (date.today() + timedelta(days=5)).isoformat()}, expect=201)
+        "start_date": (account_today() + timedelta(days=5)).isoformat()}, expect=201)
     api.call("PATCH", f"/api/finance/accounts/{card['id']}", {"statement_day": 5, "due_day": 25}, expect=200)
     _, laptop = api.call("POST", "/api/finance/transactions", tx(card, 1200, "Laptop", cat), expect=201)
     _, msi = api.call("POST", "/api/finance/installments", {"transaction_id": laptop["id"], "months": 3}, expect=201)
@@ -203,7 +205,7 @@ def test_personal_finance(seeded):
     _, their_group = other.call("POST", "/api/finance/budget/groups", {"name": "Suyo"}, expect=201)
     my_rate = api.call("PUT", f"/api/finance/accounts/{mine['id']}/yield-rates", {"from_date": "2020-01-01",
                                                                                   "rate_bp": 1500}, expect=200)[1]["rates"][0]["id"]
-    term_body = {"account_id": mine["id"], "principal_cents": 100, "start_date": date.today().isoformat(), "days": 28,
+    term_body = {"account_id": mine["id"], "principal_cents": 100, "start_date": account_today().isoformat(), "days": 28,
                  "rate_bp": 1100}
     my_term = api.call("POST", "/api/finance/terms", term_body, expect=201)[1]["id"]
     my_note = api.call("POST", "/api/finance/notes", {"title": "Mía", "body": "secreto"}, expect=201)[1]["id"]
@@ -223,21 +225,21 @@ def test_personal_finance(seeded):
         ("POST", "/api/finance/transactions", tx(theirs, 1, "x", kind="transfer", to=card)),
         ("POST", "/api/finance/transactions/import", {"rows": [tx(theirs, 1, "x", cat)]}),
         ("POST", "/api/finance/recurring", {"account_id": theirs["id"], "category_id": cat["id"], "concept": "x",
-                                            "amount_cents": 1, "start_date": date.today().isoformat()}),
+                                            "amount_cents": 1, "start_date": account_today().isoformat()}),
         ("GET", f"/api/finance/accounts/{card['id']}/statement", None),
         ("DELETE", f"/api/finance/installments/{msi['id']}", None),
         ("POST", "/api/finance/installments", {"transaction_id": laptop["id"], "months": 2}),
         ("POST", "/api/finance/installments", {"account_id": card["id"], "concept": "x", "total_cents": 100,
-                                               "months": 1, "purchase_date": date.today().isoformat()}),
+                                               "months": 1, "purchase_date": account_today().isoformat()}),
         ("PUT", "/api/finance/categories/order", {"kind": cat["kind"], "ids": [cat["id"]]}),
-        ("PUT", f"/api/finance/accounts/{card['id']}/statement", {"cut_date": date.today().isoformat(),
+        ("PUT", f"/api/finance/accounts/{card['id']}/statement", {"cut_date": account_today().isoformat(),
                                                                   "pay_no_interest_cents": 1}),
-        ("DELETE", f"/api/finance/accounts/{card['id']}/statement?cut_date={date.today().isoformat()}", None),
+        ("DELETE", f"/api/finance/accounts/{card['id']}/statement?cut_date={account_today().isoformat()}", None),
         ("PATCH", f"/api/finance/budget/groups/{group['id']}", {"name": "hack"}),
         ("DELETE", f"/api/finance/budget/groups/{group['id']}", None),
         ("PATCH", f"/api/finance/budget/items/{line['id']}", {"name": "hack"}),
         ("DELETE", f"/api/finance/budget/items/{line['id']}", None),
-        ("PUT", f"/api/finance/budget/plan/items/{line['id']}", {"month": date.today().isoformat(), "included": True}),
+        ("PUT", f"/api/finance/budget/plan/items/{line['id']}", {"month": account_today().isoformat(), "included": True}),
         ("POST", "/api/finance/budget/items", {"group_id": group["id"], "name": "x"}),
         ("POST", "/api/finance/budget/items", {"group_id": their_group["id"], "name": "x", "category_id": cat["id"]}),
         ("POST", "/api/finance/budget/items", {"group_id": their_group["id"], "name": "x", "recurring_id": rc["id"]}),
@@ -266,7 +268,7 @@ def test_personal_finance(seeded):
     ]:
         assert other.call(method, path, body)[0] == 404, (method, path)
     # Ni dar de baja mi tarjeta, ni pagar la suya (o sus fijos) desde una cuenta mía al darla de baja
-    today = date.today().isoformat()
+    today = account_today().isoformat()
     assert other.call("POST", f"/api/finance/accounts/{card['id']}/cancel", {"cancelled_on": today})[0] == 404
     _, their_card = other.call("POST", "/api/finance/accounts", {"name": "Suya", "kind": "credit"}, expect=201)
     _, their_buy = other.call("POST", "/api/finance/transactions", tx(their_card, 5, "suya", their_cat), expect=201)
