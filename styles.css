@@ -1622,6 +1622,22 @@ body.has-pomodoro-bar {
     color: var(--text-secondary);
 }
 
+/* Lo que va por correo (auth-mail.js): hidden manda sobre el display del formulario */
+.auth-form[hidden] { display: none; }
+
+/* Un enlace del correo puede abrirse con la sesión iniciada: por encima de la bienvenida,
+   las Novedades y lo demás que la app muestra sola al arrancar */
+#mailModal { z-index: 1095; }
+
+.mail-text {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.mail-text:empty { display: none; }
+
 .link-btn {
     background: none;
     border: none;

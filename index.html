@@ -74,6 +74,10 @@
                 <div id="loginError" class="form-error hidden"></div>
                 <button type="submit" class="submit-btn">Iniciar Sesión</button>
             </form>
+            <!-- Solo si la instancia puede enviar correos (auth-mail.js) -->
+            <p class="auth-switch" id="forgotLine" hidden>
+                <button type="button" class="link-btn" id="forgotBtn">¿Olvidaste tu contraseña?</button>
+            </p>
             <p class="auth-switch">
                 ¿No tienes cuenta? 
                 <button type="button" class="link-btn" data-switch-to="register">Regístrate</button>
@@ -126,6 +130,62 @@
                 ¿Ya tienes cuenta? 
                 <button type="button" class="link-btn" data-switch-to="login">Inicia sesión</button>
             </p>
+        </div>
+    </div>
+
+    <!-- Lo que va por correo (auth-mail.js): el aviso de que se envió, pedir el enlace para
+         recuperar la cuenta, y lo que abren los enlaces /#confirm= y /#reset=. Una página a la vez -->
+    <div id="mailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" data-close-modal aria-label="Cerrar">&times;</button>
+            <h2 class="modal-title" id="mailTitle"></h2>
+
+            <div class="auth-form" data-mail-page="sent" hidden>
+                <p class="mail-text" id="mailSentText" role="status"></p>
+                <p class="mail-text">¿No llega? Busca en correo no deseado o pide otro.</p>
+                <button type="button" class="link-btn" id="mailResend">Enviar otra vez</button>
+                <p class="mail-text" id="mailSentStatus" role="status"></p>
+            </div>
+
+            <form id="forgotForm" class="auth-form" data-mail-page="forgot" hidden>
+                <p class="mail-text">Escribe el correo de tu cuenta y te enviamos un enlace para elegir otra contraseña.</p>
+                <div class="form-group">
+                    <label for="forgotEmail">Email</label>
+                    <input type="email" id="forgotEmail" name="email" autocomplete="email" required placeholder="tu@email.com">
+                </div>
+                <div class="form-error hidden" role="alert"></div>
+                <button type="submit" class="submit-btn">Enviar enlace</button>
+            </form>
+
+            <form id="confirmForm" class="auth-form" data-mail-page="confirm" hidden>
+                <p class="mail-text">Escribe la contraseña que elegiste al registrarte para terminar de crear tu cuenta.</p>
+                <div class="form-group">
+                    <label for="confirmPassword">Contraseña</label>
+                    <input type="password" id="confirmPassword" name="password" autocomplete="current-password" required placeholder="••••••••">
+                </div>
+                <div class="form-error hidden" role="alert"></div>
+                <button type="submit" class="submit-btn">Crear mi cuenta</button>
+            </form>
+
+            <form id="resetForm" class="auth-form" data-mail-page="reset" hidden>
+                <p class="mail-text">Al cambiarla se cierran tus sesiones en todos los dispositivos.</p>
+                <div class="form-group">
+                    <label for="resetPassword">Contraseña nueva</label>
+                    <input type="password" id="resetPassword" name="newPassword" autocomplete="new-password" required placeholder="••••••••" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="resetPasswordAgain">Repite la contraseña</label>
+                    <input type="password" id="resetPasswordAgain" name="newPasswordAgain" autocomplete="new-password" required placeholder="••••••••" minlength="6">
+                </div>
+                <div class="form-error hidden" role="alert"></div>
+                <button type="submit" class="submit-btn">Cambiar contraseña</button>
+            </form>
+
+            <div class="auth-form" data-mail-page="done" hidden>
+                <p class="mail-text" role="status">Ya puedes entrar con tu contraseña nueva.</p>
+                <button type="button" class="submit-btn" id="mailDoneLogin">Iniciar Sesión</button>
+            </div>
         </div>
     </div>
 
@@ -1493,6 +1553,7 @@
     <script src="core.js"></script>
     <script src="script.js"></script>
     <script src="feedback.js"></script>
+    <script src="auth-mail.js"></script>
     <script src="drilldown.js"></script>
     <script src="habits.js"></script>
     <script src="projects.js"></script>

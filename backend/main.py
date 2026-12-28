@@ -126,6 +126,12 @@ def script_js():
     return frontend_file("script.js")
 
 
+@app.get("/auth-mail.js")
+def auth_mail_js():
+    """Serve auth-mail.js"""
+    return frontend_file("auth-mail.js")
+
+
 @app.get("/habits.js")
 def habits_js():
     """Serve habits.js"""

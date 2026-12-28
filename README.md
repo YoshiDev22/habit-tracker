@@ -122,6 +122,28 @@ al importar `backend/main.py`. No hay migraciones ni pasos extra. El archivo `ha
 queda en la **raíz del repo**, no en `backend/`, porque el `DATABASE_URL` por defecto
 (`sqlite:///./habits.db`) es relativo al directorio desde el que arrancas el server.
 
+### Correo: confirmar cuentas y recuperar contraseñas (opcional)
+
+Sin configurarlo, la app funciona sin correo: una cuenta nueva entra al momento y no hay
+"¿Olvidaste tu contraseña?". Para encenderlo hace falta un servicio de correo con SMTP (no
+lo mandes directo desde el servidor: caería en spam).
+
+1. En el servicio, da de alta tu dominio y agrega en su DNS los registros **SPF, DKIM y DMARC**
+   que te pida. Apaga el seguimiento de clics: cambia los enlaces y pasan por el servicio.
+2. En `backend/.env`: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` y `APP_URL` (la dirección
+   pública de la app, con `https://`). `SMTP_PORT` y `SMTP_SECURITY` solo si no usa el 587 con STARTTLS.
+   `PRIVACY_MAIL`, el nombre del servicio, sale en el aviso de privacidad.
+3. Pruébalo antes de reiniciar, y revisa que no caiga en spam:
+
+   ```bash
+   .venv/bin/python scripts/send_test_mail.py --to tu-correo@ejemplo.com
+   ```
+
+4. Reinicia el servicio. Las cuentas que ya existen entran igual; solo las nuevas confirman.
+
+Si luego el servicio falla, nadie que ya tenga cuenta se queda fuera, pero las cuentas nuevas no
+podrán confirmarse. Lo verás en el panel, en *Seguridad*, como "Correo que no se pudo enviar".
+
 ### Reportes automáticos y borrado de cuentas (opcional, en el servidor)
 
 La app genera reportes con el botón sin nada más. Para que además salgan **solos** (cada
@@ -301,6 +323,8 @@ habit-tracker/
 │   ├── cost_report.py     # Cifras y texto del reporte de costos
 │   ├── report_ai.py       # El texto de los reportes escrito por la IA (opcional)
 │   ├── accounts.py        # Borrar una cuenta, ya o a 30 días
+│   ├── mailer.py          # Enviar correos por SMTP (opcional)
+│   ├── account_email.py   # Confirmar el correo y recuperar la contraseña
 │   ├── ratelimit.py       # Límite de intentos de login y registro, por IP
 │   ├── .env.example       # Plantilla del .env (el .env real no se versiona)
 │   └── routers/           # auth, habits, projects, boards, tasks, tags, pomodoro, costs
@@ -310,6 +334,7 @@ habit-tracker/
 │   ├── grant_module.py    # Da o quita a una cuenta el acceso a un módulo (plan Maker, IA)
 │   ├── generate_reports.py # Reportes automáticos (lo corre el timer de systemd)
 │   ├── purge_accounts.py  # Borra las cuentas con el borrado programado vencido (mismo timer)
+│   ├── send_test_mail.py  # Revisa la configuración del correo y manda uno de prueba
 │   ├── announce.py        # Publica un aviso para todas las cuentas (mantenimiento)
 │   └── admin_dev.py       # El panel de administración en tu máquina
 ├── deploy/                # Plantillas del .service y el .timer de los reportes automáticos
@@ -317,6 +342,7 @@ habit-tracker/
 ├── index.html             # Única página: las vistas y todos los modales
 ├── styles.css             # Variables de tema en :root / [data-theme]
 ├── script.js              # Núcleo: auth, hooks, apiFetch, perfil, tema
+├── auth-mail.js           # Confirmar el correo y recuperar la contraseña
 ├── habits.js              # Hábitos: calendario, racha, configuración, vacaciones
 ├── projects.js            # Tabs con swipe, vista Lista de proyectos
 ├── board.js               # Vista Tablero, detalle de tarjeta y "Organizar"

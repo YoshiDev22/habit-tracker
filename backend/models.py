@@ -45,6 +45,23 @@ class User(SQLModel, table=True):
     created_at: Optional[datetime] = Field(default_factory=lambda: utc_now_naive())
 
 
+class PendingRegistration(SQLModel, table=True):
+    """A sign-up waiting for its address to be confirmed (backend/account_email.py). Not an
+    account yet: no user_id, nobody can log in with it, and it is deleted when it is confirmed
+    or expires. New table: create_all() creates it, no migration."""
+    __tablename__ = "pending_registrations"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    email: str = Field(index=True)
+    hashed_password: str
+    display_name: Optional[str] = Field(default=None)
+    first_name: Optional[str] = Field(default=None)
+    last_name: Optional[str] = Field(default=None)
+    # sha256 of the link's token: the token itself only exists in the mail
+    token_hash: str = Field(unique=True, index=True)
+    expires_at: datetime = Field(index=True)     # UTC naive
+
+
 class UserModule(SQLModel, table=True):
     """
     Los módulos de una cuenta (backend/modules.py) que se apartan del valor por
