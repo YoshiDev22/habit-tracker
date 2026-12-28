@@ -15,6 +15,7 @@ import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -41,6 +42,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlmodel import SQLModel  # noqa: E402
 
 from backend.database import create_db_and_tables, engine  # noqa: E402
+from backend.days import DEFAULT_TIMEZONE  # noqa: E402
 from backend.main import app  # noqa: E402
 from backend import ratelimit  # noqa: E402
 from backend import holidays  # noqa: E402
@@ -164,6 +166,13 @@ def client_today():
     la fecha UTC. Con date.today() local, de noche en México ya es mañana en UTC
     y "ayer" queda a dos días: resolve_client_today() lo rechaza."""
     return utc_now().date()
+
+
+def account_today():
+    """"Today" for what the server dates on its own (Finanzas, recurring costs): in the
+    account's time zone, which in the tests is the default one, and not on this machine.
+    With date.today(), CI and the VPS (UTC) are already on tomorrow from 18:00 in Mexico."""
+    return datetime.now(ZoneInfo(DEFAULT_TIMEZONE)).date()
 
 
 def log_time(api, project_id, task_id, seconds, day=None, source="manual", mode="focus", note=None, start=None):

@@ -8,6 +8,7 @@ from sqlmodel import Session, select
 
 from backend.database import engine
 from backend.models import FinPlanChoice
+from conftest import account_today
 from test_personal_finance import setup, tx, user_id
 
 PLAN = "/api/finance/budget/plan"
@@ -31,7 +32,7 @@ def test_the_plan_of_this_month_and_the_next(api, monkeypatch, day):
     cash, debit, credit, cats = setup(api, "plan@test.com")
     if day:
         from backend.routers import finance_budget
-        fixed_today = date.today().replace(day=day)
+        fixed_today = account_today().replace(day=day)
         monkeypatch.setattr(finance_budget, "_today", lambda session, user: fixed_today)
     today = date.fromisoformat(get_plan(api)["today"])
     nm = first_of_next(today)
